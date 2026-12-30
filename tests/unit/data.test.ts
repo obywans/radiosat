@@ -1,6 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { monogram, tile } from '../../src/artwork'
 import { fold, fromDirectory, nameWords, rowsFrom, search, unpack, type Packed } from '../../src/catalog'
 import { parse } from '../../src/library'
 import { clean, titleFrom } from '../../src/metadata'
@@ -71,10 +70,6 @@ describe('titles and pictures', () => {
     const status = { icestats: { source: [{ listenurl: 'http://h:8000/other', title: 'no' }, { listenurl: 'http://h:8000/live', title: 'yes' }] } }
     expect(titleFrom(status, '/live')).toBe('yes')
     expect(titleFrom({ icestats: {} }, '/live')).toBeUndefined()
-  })
-  it('makes initials and stable colours', () => {
-    expect([monogram('Cadena SER'), monogram('LOS40'), monogram('Radio Marbella'), monogram('')]).toEqual(['CS', 'L40', 'MA', '♪'])
-    expect(tile('abc')).toEqual(tile('abc'))
   })
 })
 

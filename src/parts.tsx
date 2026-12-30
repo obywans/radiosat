@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { goBack, player, useLibrary, useLoad, usePlayer, useText, type Loaded } from './app'
-import { brokenLogos, monogram, tile } from './artwork'
+import { brokenLogos } from './artwork'
 import { countryName, details, flag, type Row } from './catalog'
+import { useWorld } from './GlobeCanvas'
+import { draftMap, locate } from './globe'
 import { Icon, type IconName } from './icons'
 import { toggleFavourite } from './library'
 import { isActive } from './player'
@@ -10,19 +12,36 @@ import type { Station } from './types'
 export function Artwork({ station, size }: { station: Station; size?: 'small' | 'large' }) {
   const { logos } = useLibrary()
   const [broken, setBroken] = useState('')
+  const [shape, setShape] = useState('')
   const usable = logos && station.logo && station.logo !== broken && !brokenLogos.has(station.logo)
-  const [from, to] = tile(station.id)
-  // A favicon of 16 or 32 points looks worse than the initials.
+  // A favicon of 16 or 32 points looks worse than the map.
   const discard = () => { brokenLogos.add(station.logo); setBroken(station.logo) }
   return (
-    <span className={`artwork ${size ?? ''} ${usable ? 'has-logo' : ''}`} style={{ '--from': from, '--to': to } as CSSProperties} aria-hidden="true">
-      <span className="monogram">{monogram(station.name)}</span>
-      {usable && (
-        <img src={station.logo} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={discard}
-          onLoad={({ currentTarget }) => { if (currentTarget.naturalWidth < 48 && !/\.svg/i.test(station.logo)) discard() }} />
-      )}
+    <span className={`artwork ${size ?? ''}`} aria-hidden="true">
+      {usable ? (
+        <img src={station.logo} alt="" className={shape} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={discard}
+          onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height } }) => {
+            const vector = /\.svg/i.test(station.logo)
+            if (width < 48 && !vector) return discard()
+            // Square icons fill the picture. The rest keep a white margin.
+            setShape(vector || Math.abs(width / height - 1) > 0.08 ? 'framed' : size === 'large' && width < 120 ? 'tiny' : '')
+          }} />
+      ) : <PlaceMap station={station} points={size === 'large' ? 160 : 56} />}
     </span>
   )
+}
+
+function PlaceMap({ station, points }: { station: Station; points: number }) {
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const world = useWorld()
+  const { country, city } = station
+  useEffect(() => {
+    const context = canvas.current!.getContext('2d')!
+    const side = points * Math.min(devicePixelRatio || 1, 3)
+    canvas.current!.width = canvas.current!.height = side
+    draftMap(context, side, world, world && locate({ country, city }, world))
+  }, [world, country, city, points])
+  return <canvas ref={canvas} />
 }
 
 export const Bars = () => <span className="bars" aria-hidden="true"><i /><i /><i /></span>

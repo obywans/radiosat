@@ -1,8 +1,7 @@
 import { Globe, HORIZON, WHOLE, signalOf, useWorld } from './GlobeCanvas'
 import { coordinates, locate, nearestCountry } from './globe'
-import { useCallback, useDeferredValue, useMemo, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useCallback, useDeferredValue, useMemo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { href, player, useLibrary, useLoad, usePlayer, useText } from './app'
-import { tile } from './artwork'
 import { EUROPE, countryName, details, flag, fold, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
 import { categoryNames } from './i18n'
@@ -119,8 +118,7 @@ function CategoryGrid({ limit }: { limit?: number }) {
   return (
     <ul className="categories">
       {categoryNames(language).slice(0, limit).map((name, index) => {
-        const [from, to] = tile(`category-${index * 7}`)
-        return <li key={name}><a href={href('category', String(index))} style={{ '--from': from, '--to': to } as CSSProperties}>{name}</a></li>
+        return <li key={name}><a href={href('category', String(index))}>{name}</a></li>
       })}
     </ul>
   )

@@ -9,7 +9,8 @@
    "categories": [
     "news"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-nacional_color.svg"
   },
   {
    "id": "78b543d6-bdee-444a-a846-c626642c41bb",
@@ -20,7 +21,8 @@
     "news",
     "sports"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://cadenaser.com/pf/resources/img/favicon.png?d=889"
   },
   {
    "id": "00526b4f-47a3-432d-baca-f914c1273f0b",
@@ -31,7 +33,8 @@
     "news",
     "sports"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.cope.es/estaticos/apple-touch-icon-192x192.png"
   },
   {
    "id": "f689bded-29d7-41f4-866d-55e0e18591db",
@@ -42,7 +45,8 @@
     "news",
     "sports"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://statics.atresmedia.com/ondacero/webapp/static/logotipo.svg"
   },
   {
    "id": "82944839-7de9-446e-9521-cf10bffc98f7",
@@ -53,7 +57,8 @@
     "pop",
     "hits"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://los40es00.epimg.net/estaticos/recursosgraficos/v1/img/app/los40_192.png"
   },
   {
    "id": "960c37c6-0601-11e8-ae97-52543be04c81",
@@ -63,7 +68,8 @@
    "categories": [
     "pop"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.cadena100.es/estaticos/apple-touch-icon-192x192.png"
   },
   {
    "id": "84c6f3cc-3c66-415d-aff5-050b5f330adc",
@@ -74,7 +80,8 @@
     "pop",
     "latin"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.cadenadial.com/wp-content/uploads/2024/03/cropped-512x512_favicon_dial-192x192.png"
   },
   {
    "id": null,
@@ -85,7 +92,8 @@
     "pop",
     "hits"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://statics.atresmedia.com/europafm/assets/web/icons/favicon/apple-touch-icon.png"
   },
   {
    "id": "ccf61c6d-19d3-436e-8018-1fe54e8c37d9",
@@ -96,7 +104,8 @@
     "rock",
     "classic rock"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.rockfm.fm/estaticos/apple-touch-icon-192x192.png"
   },
   {
    "id": "d7eff005-24cd-43ca-9ba0-6b3fcb0d5d6c",
@@ -118,7 +127,8 @@
     "oldies",
     "pop"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://los40es00.epimg.net/estaticos/recursosgraficos/v1/img/app/los40_192.png"
   },
   {
    "id": "d8b6ba19-f431-471e-9598-94f42af0d3ac",
@@ -129,7 +139,8 @@
     "culture",
     "indie"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-3_color.svg"
   },
   {
    "id": "6da055c0-389c-40d8-bd16-f90167987c14",
@@ -139,7 +150,8 @@
    "categories": [
     "classical"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-clasica_color.svg"
   },
   {
    "id": "822d4dd1-e415-4db9-b1db-3bd497b9dd9f",
@@ -149,7 +161,8 @@
    "categories": [
     "news"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-5_color.svg"
   },
   {
    "id": null,
@@ -159,7 +172,8 @@
    "categories": [
     "sports"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.marca.com/apple-touch-icon-precomposed.png"
   },
   {
    "id": "08b873e3-b047-4239-9c21-f97827f87df7",
@@ -169,7 +183,8 @@
    "categories": [
     "news"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://s.libertaddigital.com/logos/esradio/256.png"
   },
   {
    "id": "0bfc545c-1927-4402-aee1-b7128d4ea161",
@@ -180,7 +195,8 @@
     "dance",
     "electronic"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://los40.com/apple-touch-icon-precomposed.png"
   },
   {
    "id": "288c2c9f-2e85-450e-83b7-b7d7b27f62e9",
@@ -191,7 +207,8 @@
     "pop",
     "hits"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.hitfm.es/wp-content/uploads/2019/06/cropped-favicon-192x192.png"
   },
   {
    "id": "962e0e57-0601-11e8-ae97-52543be04c81",
@@ -202,7 +219,8 @@
     "pop",
     "urban"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://www.megastar.fm/estaticos/apple-touch-icon-192x192.png"
   },
   {
    "id": null,
@@ -234,7 +252,8 @@
    "categories": [
     "news"
    ],
-   "region": "Andalucía"
+   "region": "Andalucía",
+   "logo": "https://www.canalsur.es/apple-touch-icon.png"
   },
   {
    "id": "e5bbc1b0-e694-4eef-917d-09eef16604a1",
@@ -244,7 +263,8 @@
    "categories": [
     "flamenco"
    ],
-   "region": "Andalucía"
+   "region": "Andalucía",
+   "logo": "https://www.canalsur.es/apple-touch-icon.png"
   },
   {
    "id": "e96116b7-3018-47c4-98fb-178199bf8107",
@@ -254,7 +274,8 @@
    "categories": [
     "news"
    ],
-   "region": "Cataluña"
+   "region": "Cataluña",
+   "logo": "https://statics.3cat.cat/img/favicons/catradio-favicon-192x192.png"
   },
   {
    "id": "4c289274-8f55-4e8e-b3e0-cbfff38df83b",
@@ -265,7 +286,8 @@
     "news",
     "sports"
    ],
-   "region": "Cataluña"
+   "region": "Cataluña",
+   "logo": "https://www.rac1.cat/apple-touch-icon-120x120.png"
   },
   {
    "id": "079f3295-f381-4ac2-8e83-d01d76e3c90f",
@@ -285,7 +307,8 @@
    "categories": [
     "news"
    ],
-   "region": "Galicia"
+   "region": "Galicia",
+   "logo": "https://www.agalegaaudio.gal:443/icon.png"
   },
   {
    "id": "bace484c-0fa7-4e61-b513-eac88623e98c",
@@ -295,7 +318,8 @@
    "categories": [
     "news"
    ],
-   "region": "Cataluña"
+   "region": "Cataluña",
+   "logo": "https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-4_color.svg"
   },
   {
    "id": null,
@@ -306,7 +330,8 @@
     "news",
     "culture"
    ],
-   "region": ""
+   "region": "",
+   "logo": "https://img2.rtve.es/css//rtve.2021/i/rtve-logos/logos_cadenas/radio-exterior_color.svg"
   }
  ]
 }

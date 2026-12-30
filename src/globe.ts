@@ -52,6 +52,36 @@ export function nearestCountry(target: Point, from: World): string {
   return best
 }
 
+/** A still map of the lights around a place, for the stations without a logo. */
+export function draftMap(context: CanvasRenderingContext2D, size: number, from: World | undefined, target: Point | undefined): void {
+  const sky = context.createRadialGradient(size / 2, size * 0.42, 0, size / 2, size * 0.42, size * 0.8)
+  sky.addColorStop(0, '#1b3468')
+  sky.addColorStop(1, '#080d18')
+  context.fillStyle = sky
+  context.fillRect(0, 0, size, size)
+  if (!from || !target) return
+  const [tx, ty, tz] = vector(target)
+  const flat = Math.hypot(tx, tz) || 1
+  const radius = size * 2.1, cx = size / 2, cy = size * 0.42
+  context.fillStyle = LIGHT
+  for (let index = 0; index < from.levels.length; index++) {
+    const x = from.lights[index * 3]!, y = from.lights[index * 3 + 1]!, z = from.lights[index * 3 + 2]!
+    if (x * tx + y * ty + z * tz < 0.9) continue
+    const right = (x * tz - z * tx) / flat, up = y * flat - ((x * tx + z * tz) * ty) / flat
+    const level = from.levels[index]!, dot = (size / 130) * (0.8 + level * 0.5)
+    context.globalAlpha = 0.4 + level * 0.2
+    context.beginPath(); context.arc(cx + right * radius, cy - up * radius, dot, 0, 7); context.fill()
+  }
+  context.strokeStyle = context.fillStyle = SIGNAL
+  context.lineWidth = Math.max(1, size / 90)
+  for (const [ring, alpha] of [[0.13, 0.9], [0.23, 0.45]] as const) {
+    context.globalAlpha = alpha
+    context.beginPath(); context.arc(cx, cy, size * ring, 0, 7); context.stroke()
+  }
+  context.globalAlpha = 1
+  context.beginPath(); context.arc(cx, cy, size * 0.05, 0, 7); context.fill()
+}
+
 export interface Shot {
   /** Radius as part of the width, or of the height on wide screens. Centre as parts of the width and the height. */
   radius: number

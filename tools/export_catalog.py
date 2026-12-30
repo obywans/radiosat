@@ -42,7 +42,7 @@ for network in json.load(open(curated))["networks"]:
         row = db.execute("SELECT * FROM stations WHERE id = ?", (network["id"],)).fetchone()
         base = base or dict(id=network["id"], logo=row["logo"] if row and row["logo"] in good_logos else "", country="ES", region=network["region"], city="", language="spanish", tags=[],
                             categories=sum({1 << CATEGORIES.index(ALIASES.get(one, one)) for one in network["categories"] if ALIASES.get(one, one) in CATEGORIES}), popularity=row["popularity"] if row else 100, codec="", bitrate=0)
-        base.update(name=network["name"], url=secure(network["stream"]), home=network["homepage"])
+        base.update(name=network["name"], url=secure(network["stream"]), home=network["homepage"], logo=network.get("logo") or base["logo"])
         stations[base["id"]] = base
     if base:
         networks.append(base)
