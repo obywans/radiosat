@@ -2,11 +2,12 @@ import { Globe, HORIZON, WHOLE, signalOf, useWorld } from './GlobeCanvas'
 import { coordinates, locate, nearestCountry } from './globe'
 import { useCallback, useDeferredValue, useMemo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { href, player, useLibrary, useLive, useLoad, usePlayer, useText } from './app'
-import { EUROPE, countryName, details, flag, fold, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
+import { EUROPE, countryName, details, flag, fold, languageName, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
-import { categoryNames } from './i18n'
+import { categoryNames, loadLanguage } from './i18n'
 import { Icon } from './icons'
-import { clearRecents, moveFavourite, update } from './library'
+import { clearRecents, getLibrary, moveFavourite, update } from './library'
+import { LANGUAGES, readPhone } from './phone'
 import { isActive } from './player'
 import { Empty, Page, Ready, RowList, Select, Shelf, StationList, Star, StationRow } from './parts'
 import type { Appearance, Language } from './types'
@@ -32,9 +33,7 @@ export function Home() {
           <>
             {country === 'ES' && <Shelf title={text('national')} stations={home.networks} more={href('country', 'ES')} />}
             {country !== 'ES' && <Popular country={country} />}
-            {region ? <Popular country={country} region={region} /> : (
-              <a className="notice" href={href('settings')}><Icon name="pin" size={28} /><span><strong>{text('chooseRegion')}</strong><small>{text('chooseRegionHint')}</small></span><Icon name="forward" size={16} /></a>
-            )}
+            {region ? <Popular country={country} region={region} /> : <RegionNotice country={country} />}
             <Shelf title={text('recents')} stations={recents.slice(0, 20)} more={href('recents')} />
             <section className="block"><header><h2>{text('categories')}</h2><a href={href('categories')}>{text('seeAll')}</a></header><CategoryGrid limit={6} /></section>
             <Shelf title={text('europe')} stations={home.europe} more={href('countries')} />
@@ -99,7 +98,7 @@ function Stage() {
           <>
             <p className={`eyebrow ${status === 'playing' ? 'on' : ''}`}>{text(status === 'playing' ? 'liveFrom' : active ? 'tuning' : 'lastSignal')} {place}</p>
             <h2 style={titleSize(station.name)}>{station.name}</h2>
-            {point && <p className="telemetry">{coordinates(point, language)}</p>}
+            {point && <p className="telemetry">{coordinates(point, language, text('compass'))}</p>}
             <div className="stage-actions">
               <button className="play" onClick={() => player.toggle()} aria-label={text(active ? 'pause' : 'play')}><Icon name={active ? 'pause' : 'play'} size={32} /></button>
               <a className="pill glass" href={href('player')}>{text('player')}</a>
@@ -115,6 +114,13 @@ function Stage() {
       </div>
     </section>
   )
+}
+
+function RegionNotice({ country }: { country: string }) {
+  const text = useText()
+  const rows = useLoad(rowsOf, [])
+  if (rows.state !== 'ready' || !rows.value.some((row) => row.country === country && row.region)) return null
+  return <a className="notice" href={href('settings')}><Icon name="pin" size={28} /><span><strong>{text('chooseRegion')}</strong><small>{text('chooseRegionHint')}</small></span><Icon name="forward" size={16} /></a>
 }
 
 function Popular({ country, region }: { country: string; region?: string }) {
@@ -311,8 +317,8 @@ function SearchResults({ rows, query, change }: { rows: Row[]; query: typeof las
     return [...counts].filter(([, count]) => count >= 3).map(([name]) => name).sort()
   }, [rows])
   const found = useMemo(
-    () => search(rows, { text: words, ...(chosen && { country: chosen }), ...(spoken && { language: spoken }), ...(category && { category: Number(category) }) }, country),
-    [rows, words, chosen, spoken, category, country],
+    () => search(rows, { text: words, ...(chosen && { country: chosen }), ...(spoken && { language: spoken }), ...(category && { category: Number(category) }) }, country, language),
+    [rows, words, chosen, spoken, category, country, language],
   )
   return (
     <>
@@ -327,13 +333,7 @@ function SearchResults({ rows, query, change }: { rows: Row[]; query: typeof las
   )
 }
 
-const LANGUAGE_CODES: Record<string, string> = { spanish: 'es', catalan: 'ca', basque: 'eu', galician: 'gl', english: 'en', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', 'brazilian portuguese': 'pt-BR', dutch: 'nl', romanian: 'ro', russian: 'ru', ukrainian: 'uk', polish: 'pl', arabic: 'ar', chinese: 'zh', japanese: 'ja', korean: 'ko', greek: 'el', turkish: 'tr', swedish: 'sv', norwegian: 'no', danish: 'da', finnish: 'fi', hungarian: 'hu', czech: 'cs', slovak: 'sk', slovenian: 'sl', bulgarian: 'bg', croatian: 'hr', serbian: 'sr', hindi: 'hi', swahili: 'sw', hebrew: 'he', persian: 'fa', indonesian: 'id', thai: 'th', vietnamese: 'vi', estonian: 'et', latvian: 'lv', lithuanian: 'lt' }
 
-function languageName(name: string, locale: Language): string {
-  const code = LANGUAGE_CODES[name]
-  const text = (code && new Intl.DisplayNames([locale], { type: 'language' }).of(code)) || name
-  return text[0]!.toUpperCase() + text.slice(1)
-}
 
 function Directory({ words, known }: { words: string; known: Row[] }) {
   const text = useText()
@@ -386,9 +386,37 @@ export function Recents() {
 
 // ---- Settings
 
+/** An empty country or language follows the phone. */
+interface Draft { country: string; region: string; language: Language | ''; appearance: Appearance; logos: boolean; live: boolean }
+
+const savedSettings = (): Draft => {
+  const { country, ownCountry, region, language, ownLanguage, appearance, logos, live } = getLibrary()
+  return { country: ownCountry ? country : '', region, language: ownLanguage ? language : '', appearance, logos, live }
+}
+
+/** Changes wait here for the save button, also when the listener visits another screen. */
+let draft: Partial<Draft> = {}
+
 export function Settings() {
   const text = useText()
-  const { language, appearance, country, region, logos, live } = useLibrary()
+  const { language } = useLibrary()
+  const [, redraw] = useState({})
+  const [done, setDone] = useState(false)
+  const phone = readPhone()
+  const saved = savedSettings()
+  const form: Draft = { ...saved, ...draft }
+  const changed = (Object.keys(saved) as (keyof Draft)[]).some((key) => form[key] !== saved[key])
+  const change = (part: Partial<Draft>) => { draft = { ...draft, ...part }; setDone(false); redraw({}) }
+  const country = form.country || phone.country
+
+  const save = async () => {
+    const chosen = form.language || phone.language
+    await loadLanguage(chosen)
+    update({ country, ownCountry: !!form.country, region: form.region, language: chosen, ownLanguage: !!form.language, appearance: form.appearance, logos: form.logos, live: form.live })
+    draft = {}
+    setDone(true)
+  }
+
   return (
     <Page title={text('settings')} back>
       <section className="settings">
@@ -397,17 +425,22 @@ export function Settings() {
             const regions = [...new Set(rows.filter((row) => row.country === country).map((row) => row.region))].filter(Boolean).sort((a, b) => a.localeCompare(b, language))
             return (
               <>
-                <Line label={text('myCountry')} value={country} onChange={(value) => update({ country: value, region: '' })} options={sorted([...new Set(rows.map((row) => row.country))].filter(Boolean), language)} />
-                {regions.length > 0 && <Line label={text('myRegion')} value={region} onChange={(value) => update({ region: value })} options={[['', text('none')], ...regions.map((one): [string, string] => [one, one])]} />}
+                <Line label={text('myCountry')} value={form.country} onChange={(value) => change({ country: value, region: (value || phone.country) === country ? form.region : '' })} options={[['', text('autoPhone', countryName(phone.country, language))], ...sorted([...new Set(rows.map((row) => row.country))].filter(Boolean), language)]} />
+                {regions.length > 0 && <Line label={text('myRegion')} value={form.region} onChange={(value) => change({ region: value })} options={[['', text('none')], ...regions.map((one): [string, string] => [one, one])]} />}
               </>
             )
           }}
         </Ready>
-        <Line label={text('appLanguage')} value={language} onChange={(value) => update({ language: value as Language })} options={[['es', 'Español'], ['en', 'English']]} />
-        <Line label={text('appearance')} value={appearance} onChange={(value) => update({ appearance: value as Appearance })} options={[['auto', text('auto')], ['light', text('light')], ['dark', text('dark')]]} />
-        <label className="line"><span>{text('logos')}<small>{text('logosHint')}</small></span><input type="checkbox" className="switch" checked={logos} onChange={(event) => update({ logos: event.target.checked })} /></label>
-        <label className="line"><span>{text('liveCounter')}<small>{text('liveHint')}</small></span><input type="checkbox" className="switch" checked={live} onChange={(event) => update({ live: event.target.checked })} /></label>
+        <Line label={text('appLanguage')} value={form.language} onChange={(value) => change({ language: value as Draft['language'] })} options={[['', text('autoPhone', LANGUAGES[phone.language])], ...Object.entries(LANGUAGES)]} />
+        <p className="line hint">{text('autoHint')}</p>
+        <Line label={text('appearance')} value={form.appearance} onChange={(value) => change({ appearance: value as Appearance })} options={[['auto', text('auto')], ['light', text('light')], ['dark', text('dark')]]} />
+        <label className="line"><span>{text('logos')}<small>{text('logosHint')}</small></span><input type="checkbox" className="switch" checked={form.logos} onChange={(event) => change({ logos: event.target.checked })} /></label>
+        <label className="line"><span>{text('liveCounter')}<small>{text('liveHint')}</small></span><input type="checkbox" className="switch" checked={form.live} onChange={(event) => change({ live: event.target.checked })} /></label>
       </section>
+      <div className="save">
+        <p role="status">{changed ? text('unsaved') : done ? text('saved') : ''}</p>
+        <button onClick={() => void save()}>{text('save')}</button>
+      </div>
       <section className="settings">
         <a className="line" href={href('install')}><span>{text('install')}</span><Icon name="forward" size={14} /></a>
         <a className="line" href={href('diagnostics')}><span>{text('diagnostics')}</span><Icon name="forward" size={14} /></a>

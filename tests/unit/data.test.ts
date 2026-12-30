@@ -53,7 +53,7 @@ describe('directory', () => {
 
 describe('saved data', () => {
   it('survives damaged or old content', () => {
-    for (const text of [null, '', '{', 'null', '[]', '{"favourites":[{"id":1}],"country":"xx"}']) expect(parse(text)).toMatchObject({ favourites: [], country: 'ES' })
+    for (const text of [null, '', '{', 'null', '[]', '{"favourites":[{"id":1}],"country":"xx"}']) expect(parse(text, { country: 'SE', language: 'sv' })).toMatchObject({ favourites: [], country: 'SE', language: 'sv', ownCountry: false })
   })
   it('keeps valid stations', () => {
     const station = unpack('ES', ['1', 'A', 'https://a.example', '', '', '', '', '', '', 0, 'MP3', 128])

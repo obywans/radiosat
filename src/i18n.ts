@@ -1,18 +1,20 @@
 import type { Language } from './types'
 
+type Dictionary = typeof es & { categoryList: string[] }
+
 const es = {
   home: 'Inicio', explore: 'Explorar', search: 'Buscar', favourites: 'Favoritas', recents: 'Recientes', settings: 'Ajustes',
   countries: 'Países', categories: 'Categorías', player: 'Reproductor', back: 'Atrás', close: 'Cerrar', seeAll: 'Ver todo',
   play: 'Reproducir', pause: 'Pausa', next: 'Emisora siguiente', previous: 'Emisora anterior', volume: 'Volumen', airplay: 'AirPlay',
-  addFavourite: 'Añadir a favoritas', removeFavourite: 'Quitar de favoritas', moveUp: 'Subir', moveDown: 'Bajar', edit: 'Ordenar', done: 'Hecho',
+  addFavourite: 'Añadir a favoritas', moveUp: 'Subir', moveDown: 'Bajar', edit: 'Ordenar', done: 'Hecho',
   idle: 'Elige una emisora', connecting: 'Conectando…', playing: 'En directo', reconnecting: 'Recuperando la señal…', offline: 'Sin conexión. Seguirá al volver la red.',
   paused: 'En pausa', blocked: 'Toca reproducir para continuar', failed: 'La emisora no responde. Prueba más tarde o elige otra.',
   liveFrom: 'En directo desde', lastSignal: 'Última señal', tuning: 'Buscando señal en', tagline: '{0} emisoras.\nUn planeta en directo.', exploreWorld: 'Explorar el mundo', onAir: 'En el aire', turnGlobe: 'Gira la Tierra o toca un lugar', listenHere: 'Ver emisoras',
-  keepListening: 'Seguir escuchando', national: 'Grandes cadenas de España', popularIn: 'Más escuchadas: {0}', near: 'Cerca de ti: {0}', europe: 'Europa', world: 'Resto del mundo',
+  national: 'Grandes cadenas de España', popularIn: 'Más escuchadas: {0}', near: 'Cerca de ti: {0}', europe: 'Europa', world: 'Resto del mundo',
   chooseRegion: 'Elige tu comunidad', chooseRegionHint: 'Aquí verás tus emisoras locales.',
   searchHint: 'Emisora, ciudad, país, idioma o género', clear: 'Borrar', allCountries: 'Todos los países', allLanguages: 'Todos los idiomas', allGenres: 'Todos los géneros', allRegions: 'Todas las zonas',
   results: '{0} emisoras', oneResult: '1 emisora', noResults: 'No hay emisoras con esa búsqueda.', noResultsHint: 'Prueba con menos palabras o quita un filtro.',
-  directory: 'Buscar «{0}» en el directorio completo', directoryTitle: 'Directorio completo', directoryHint: 'Estas emisoras no están comprobadas. Alguna puede no sonar.', directoryEmpty: 'El directorio no tiene más emisoras con ese nombre.', directoryFailed: 'El directorio no responde. Prueba más tarde.',
+  directory: 'Buscar «{0}» en el directorio completo', directoryTitle: 'Directorio completo', directoryHint: 'Estas emisoras no están comprobadas. Alguna puede no sonar.', directoryEmpty: 'El directorio no tiene más emisoras con ese nombre.',
   country: 'País', language: 'Idioma', genre: 'Género', region: 'Zona', filterCountries: 'Buscar un país',
   noFavourites: 'Todavía no tienes favoritas.', noFavouritesHint: 'Toca la estrella de una emisora y la verás aquí.', noRecents: 'Todavía no has escuchado nada.', noRecentsHint: 'Las emisoras que pongas aparecerán aquí.', clearRecents: 'Borrar recientes',
   loading: 'Cargando emisoras…', loadFailed: 'No se pudo cargar el catálogo.', retry: 'Reintentar', onlyIn: 'Solo {0}', everywhere: 'Todo el mundo',
@@ -26,21 +28,24 @@ const es = {
   about: 'Acerca de', aboutText: 'Sin anuncios, sin cuenta, sin pagos y sin rastreo. La app no añade publicidad; la que emite cada emisora forma parte de su programa.',
   sources: 'Emisoras: Radio Browser, directorio comunitario de dominio público. Lugares: GeoNames, CC BY 4.0. Los nombres y logotipos son de sus emisoras.',
   privacy: 'Privacidad', code: 'Código fuente', website: 'Web de la emisora', checked: 'Catálogo comprobado el {0}', skip: 'Ir al contenido', live: 'Sonando',
+  save: 'Guardar preferencias', saved: 'Preferencias guardadas', unsaved: 'Tienes cambios sin guardar.', autoPhone: 'Automático: {0}', autoHint: 'Automático sigue el idioma y la zona horaria del teléfono.',
+  /** Letters of north, south, east and west. */
+  compass: 'NSEO',
 }
 
 const en: typeof es = {
   home: 'Home', explore: 'Explore', search: 'Search', favourites: 'Favourites', recents: 'Recent', settings: 'Settings',
   countries: 'Countries', categories: 'Categories', player: 'Player', back: 'Back', close: 'Close', seeAll: 'See all',
   play: 'Play', pause: 'Pause', next: 'Next station', previous: 'Previous station', volume: 'Volume', airplay: 'AirPlay',
-  addFavourite: 'Add to favourites', removeFavourite: 'Remove from favourites', moveUp: 'Move up', moveDown: 'Move down', edit: 'Reorder', done: 'Done',
+  addFavourite: 'Add to favourites', moveUp: 'Move up', moveDown: 'Move down', edit: 'Reorder', done: 'Done',
   idle: 'Choose a station', connecting: 'Connecting…', playing: 'Live', reconnecting: 'Recovering the signal…', offline: 'No connection. It resumes when the network returns.',
   paused: 'Paused', blocked: 'Tap play to continue', failed: 'The station does not answer. Try later or choose another.',
   liveFrom: 'Live from', lastSignal: 'Last signal', tuning: 'Finding the signal in', tagline: '{0} stations.\nOne planet, live.', exploreWorld: 'Explore the world', onAir: 'On air', turnGlobe: 'Turn the Earth or touch a place', listenHere: 'See stations',
-  keepListening: 'Keep listening', national: 'National networks of Spain', popularIn: 'Most played: {0}', near: 'Near you: {0}', europe: 'Europe', world: 'Rest of the world',
+  national: 'National networks of Spain', popularIn: 'Most played: {0}', near: 'Near you: {0}', europe: 'Europe', world: 'Rest of the world',
   chooseRegion: 'Choose your region', chooseRegionHint: 'Your local stations will appear here.',
   searchHint: 'Station, city, country, language or genre', clear: 'Clear', allCountries: 'All countries', allLanguages: 'All languages', allGenres: 'All genres', allRegions: 'All areas',
   results: '{0} stations', oneResult: '1 station', noResults: 'No stations match this search.', noResultsHint: 'Try fewer words or remove a filter.',
-  directory: 'Search “{0}” in the full directory', directoryTitle: 'Full directory', directoryHint: 'These stations are not checked. Some may not play.', directoryEmpty: 'The directory has no more stations with that name.', directoryFailed: 'The directory does not answer. Try later.',
+  directory: 'Search “{0}” in the full directory', directoryTitle: 'Full directory', directoryHint: 'These stations are not checked. Some may not play.', directoryEmpty: 'The directory has no more stations with that name.',
   country: 'Country', language: 'Language', genre: 'Genre', region: 'Area', filterCountries: 'Find a country',
   noFavourites: 'You have no favourites yet.', noFavouritesHint: 'Tap the star of a station to keep it here.', noRecents: 'You have not played anything yet.', noRecentsHint: 'The stations you play will appear here.', clearRecents: 'Clear recent stations',
   loading: 'Loading stations…', loadFailed: 'The catalogue could not load.', retry: 'Try again', onlyIn: 'Only {0}', everywhere: 'Worldwide',
@@ -54,14 +59,26 @@ const en: typeof es = {
   about: 'About', aboutText: 'No advertising, no account, no payments and no tracking. The app adds no adverts; those on air belong to each station.',
   sources: 'Stations: Radio Browser, a public domain community directory. Places: GeoNames, CC BY 4.0. Names and logos belong to their stations.',
   privacy: 'Privacy', code: 'Source code', website: 'Station website', checked: 'Catalogue checked on {0}', skip: 'Skip to content', live: 'Playing',
+  save: 'Save preferences', saved: 'Preferences saved', unsaved: 'You have unsaved changes.', autoPhone: 'Automatic: {0}', autoHint: 'Automatic follows the language and time zone of the phone.',
+  compass: 'NSEW',
 }
 
-const CATEGORIES: Record<Language, string[]> = {
-  es: ['Noticias y tertulia', 'Deportes', 'Pop y éxitos', 'Rock e indie', 'Electrónica', 'Latina', 'Flamenco y copla', 'Clásica', 'Jazz, blues y soul', 'Clásicos', 'Urbana', 'Relax', 'Cultura y mundo', 'Religión'],
-  en: ['News & talk', 'Sports', 'Pop & hits', 'Rock & indie', 'Electronic', 'Latin', 'Flamenco & copla', 'Classical', 'Jazz, blues & soul', 'Oldies', 'Urban', 'Chill', 'Culture & world', 'Religion'],
+/** Spanish and English travel with the app. The others load when they are needed. */
+const ready: Partial<Record<Language, Dictionary>> = {
+  es: { ...es, categoryList: ['Noticias y tertulia', 'Deportes', 'Pop y éxitos', 'Rock e indie', 'Electrónica', 'Latina', 'Flamenco y copla', 'Clásica', 'Jazz, blues y soul', 'Clásicos', 'Urbana', 'Relax', 'Cultura y mundo', 'Religión'] },
+  en: { ...en, categoryList: ['News & talk', 'Sports', 'Pop & hits', 'Rock & indie', 'Electronic', 'Latin', 'Flamenco & copla', 'Classical', 'Jazz, blues & soul', 'Oldies', 'Urban', 'Chill', 'Culture & world', 'Religion'] },
 }
+const files = import.meta.glob<Dictionary>('./lang/*.json', { import: 'default' })
 
 export type Text = keyof typeof es
-export const categoryNames = (language: Language): string[] => CATEGORIES[language]
+
+/** Without the file, for example with no network, the app speaks English until it opens again. */
+export async function loadLanguage(language: Language): Promise<void> {
+  if (ready[language]) return
+  try { ready[language] = await files[`./lang/${language}.json`]!() } catch { /* English */ }
+}
+
+const dictionary = (language: Language): Dictionary => ready[language] ?? ready.en!
+export const categoryNames = (language: Language): string[] => dictionary(language).categoryList
 export const translate = (language: Language, key: Text, value?: string | number): string =>
-  (language === 'es' ? es : en)[key].replace('{0}', String(value ?? ''))
+  dictionary(language)[key].replace('{0}', () => String(value ?? ''))

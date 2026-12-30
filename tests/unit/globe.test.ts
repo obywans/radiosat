@@ -27,7 +27,7 @@ describe('globe', () => {
     expect(vector([0, 0])[2]).toBeCloseTo(1)
   })
   it('writes the coordinates in each language', () => {
-    expect(coordinates([36.515, -4.886], 'es')).toMatch(/36,5\d° N\s+4,89° O/)
-    expect(coordinates([36.515, -4.886], 'en')).toMatch(/4.89° W/)
+    expect(coordinates([36.515, -4.886], 'es', 'NSEO')).toMatch(/36,5\d° N\s+4,89° O/)
+    expect(coordinates([36.515, -4.886], 'en', 'NSEW')).toMatch(/4.89° W/)
   })
 })

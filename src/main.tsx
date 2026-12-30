@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { href, parseRoute, startServices, useLibrary, useRoute, useText, type Route } from './app'
 import { Icon, type IconName } from './icons'
-import type { Text } from './i18n'
+import { loadLanguage, type Text } from './i18n'
+import { getLibrary } from './library'
 import { Categories, Category, Countries, Country, Diagnostics, Explore, Favourites, Home, Install, Recents, Search, Settings } from './pages'
 import { FullPlayer, MiniPlayer } from './PlayerView'
 import './style.css'
@@ -79,6 +80,8 @@ function App() {
   )
 }
 
-startServices()
-createRoot(document.getElementById('root')!).render(<App />)
+void loadLanguage(getLibrary().language).then(() => {
+  startServices()
+  createRoot(document.getElementById('root')!).render(<App />)
+})
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined)

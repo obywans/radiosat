@@ -36,9 +36,10 @@ export const vector = ([latitude, longitude]: Point): [number, number, number] =
 export const locate = (station: Pick<Station, 'country' | 'city'>, from: World): Point | undefined =>
   from.cities[`${station.country}|${station.city}`] ?? from.countries[station.country]
 
-export function coordinates([latitude, longitude]: Point, locale: string): string {
+/** The compass has the letters of north, south, east and west. */
+export function coordinates([latitude, longitude]: Point, locale: string, compass: string): string {
   const part = (value: number, positive: string, negative: string) => `${Math.abs(value).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}° ${value < 0 ? negative : positive}`
-  return `${part(latitude, 'N', 'S')}  ${part(longitude, 'E', locale === 'es' ? 'O' : 'W')}`
+  return `${part(latitude, compass[0]!, compass[1]!)}  ${part(longitude, compass[2]!, compass[3]!)}`
 }
 
 export function nearestCountry(target: Point, from: World): string {

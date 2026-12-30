@@ -1,7 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const SCREENS = ['', 'explore', 'search', 'countries', 'country/ES', 'country/ES/Andaluc%C3%ADa', 'categories', 'category/0', 'favourites', 'recents', 'settings', 'install', 'diagnostics']
+
+const save = async (page: Page) => {
+  await page.getByRole('button', { name: 'Guardar preferencias' }).click()
+  await expect(page.getByText('Preferencias guardadas')).toBeVisible()
+}
 
 test('starts with the national networks and loads code only from its own site', async ({ page, baseURL }) => {
   const foreign: string[] = []
@@ -34,6 +39,7 @@ test('shows how many people are here, and nothing without a connection', async (
   await expect(page.getByRole('img', { name: '1 persona usa RadioSat ahora' })).toBeVisible()
   await page.goto('#/settings')
   await page.getByLabel('Contador en directo').uncheck()
+  await save(page)
   await page.goto('#/home')
   await expect(page.locator('.tagline')).toBeVisible()
   await expect(page.locator('.live')).toHaveCount(0)
@@ -63,14 +69,54 @@ test('keeps the favourites and the settings after closing', async ({ page }) => 
   const name = await page.locator('.row strong').first().textContent()
   await page.goto('#/settings')
   await page.getByLabel('Mi comunidad o región').selectOption('Andalucía')
-  await page.getByLabel('Aspecto').selectOption('dark')
-  await page.reload()
+  await page.getByLabel('Aspecto').selectOption('light')
+  await expect(page.getByText('Tienes cambios sin guardar.')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await save(page)
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.goto('#/favourites')
   await expect(page.locator('.row strong').first()).toHaveText(name!)
   await page.goto('#/home')
   await expect(page.getByRole('heading', { name: 'Cerca de ti: Andalucía' })).toBeVisible()
 })
+
+test.describe('on a phone in Sweden', () => {
+  test.use({ locale: 'sv-SE', timezoneId: 'Europe/Stockholm' })
+  test('speaks Swedish and starts with Sweden, until the listener saves another choice', async ({ page }) => {
+    await page.goto('')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+    await expect(page.getByRole('heading', { name: 'Mest spelade: Sverige' })).toBeVisible()
+    await page.goto('#/settings')
+    const country = page.getByLabel('Mitt land'), language = page.getByLabel('Appens språk')
+    await expect(country.locator('option:checked')).toHaveText('Automatiskt: Sverige')
+    await expect(language.locator('option:checked')).toHaveText('Automatiskt: Svenska')
+    await country.selectOption('RO')
+    await language.selectOption('es')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+    await page.getByRole('button', { name: 'Spara inställningar' }).click()
+    await expect(page.getByText('Preferencias guardadas')).toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel('Mi país').locator('option:checked')).toHaveText('Rumanía')
+    await page.goto('#/home')
+    await expect(page.getByRole('heading', { name: 'Más escuchadas: Rumanía' })).toBeVisible()
+  })
+})
+
+for (const locale of ['de-DE', 'fr-FR', 'pl-PL', 'ro-RO', 'nl-NL', 'pt-PT']) {
+  test.describe(locale, () => {
+    test.use({ locale })
+    test('fits on a small phone', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 })
+      for (const screen of ['', 'explore', 'search', 'settings', 'install', 'diagnostics']) {
+        await page.goto(`#/${screen}`)
+        await expect(page.locator('html')).toHaveAttribute('lang', locale.slice(0, 2))
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), screen).toBeLessThanOrEqual(0)
+      }
+    })
+  })
+}
 
 test('fits in every width without moving sideways', async ({ page }) => {
   test.setTimeout(120_000)
@@ -90,6 +136,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
     await page.goto('#/settings')
     await page.getByLabel('Aspecto').selectOption(scheme)
+    await save(page)
     await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
     for (const screen of SCREENS) {
       await page.goto(`#/${screen}`)

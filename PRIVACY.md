@@ -8,6 +8,8 @@ RadioSat no tiene cuenta, publicidad, cookies propias ni rastreo. El autor solo 
 
 Las favoritas, las emisoras recientes, los ajustes y un registro técnico de cortes de audio. Se borran al eliminar la app o los datos del sitio. El registro solo sale del dispositivo si tú lo copias.
 
+La app lee el idioma y la zona horaria del teléfono para elegir el idioma y el país. No usa tu ubicación y no envía esos datos a nadie.
+
 ## Con quién se conecta tu dispositivo
 
 Como en cualquier web, cada servidor al que te conectas ve tu dirección IP.

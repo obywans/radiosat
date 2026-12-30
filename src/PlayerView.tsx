@@ -91,7 +91,7 @@ export function FullPlayer() {
         </div>
         <dl className="telemetry">
           {since > 0 && active && <div><dt>{text('onAir')}</dt><dd><Clock since={since} /></dd></div>}
-          {point && <div><dt className="visually-hidden">GPS</dt><dd>{coordinates(point, language)}</dd></div>}
+          {point && <div><dt className="visually-hidden">GPS</dt><dd>{coordinates(point, language, text('compass'))}</dd></div>}
           {quality && <div><dt className="visually-hidden">Audio</dt><dd>{quality}</dd></div>}
         </dl>
         <div className="controls">

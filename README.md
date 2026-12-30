@@ -23,7 +23,9 @@ La app no caduca a los 7 días porque no lleva firma. Depende de que esta págin
 - Favoritas con orden propio, emisoras recientes y última emisora.
 - Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
 - Controles en la pantalla bloqueada y AirPlay, donde iOS los permite.
-- Aspecto claro y oscuro, en español e inglés.
+- Aspecto claro y oscuro.
+- En 12 idiomas: español, inglés, alemán, danés, francés, italiano, neerlandés, noruego, polaco, portugués, rumano y sueco. La app toma el idioma del teléfono y, si no lo tiene, usa el inglés.
+- «Mi país» sale de la zona horaria del teléfono, sin pedir permisos. En Ajustes se puede elegir otro país y otro idioma.
 - Apertura sin conexión. El audio necesita red y nunca se guarda.
 
 ## Qué está probado
@@ -64,7 +66,7 @@ React y React DOM son las únicas dependencias de la app publicada. Cada cambio 
 
 El contador en directo está en `live/`: `room` cuenta las conexiones con un Durable Object de Cloudflare y `site` es su dirección pública. Se publican con `wrangler deploy` en `live/room` y después `wrangler pages deploy` en `live/site`. Sin él, la app funciona igual y no muestra la cifra.
 
-El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan. `tools/export_globe.py` dibuja la Tierra de noche con las ciudades de GeoNames.
+El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan. `tools/export_globe.py` dibuja la Tierra de noche con las ciudades de GeoNames. `tools/export_zones.py` escribe el país de cada zona horaria con la base de datos de IANA.
 
 ## Fuentes y derechos
 

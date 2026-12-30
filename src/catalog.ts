@@ -78,12 +78,23 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   swahili: 'suajili', hebrew: 'hebreo', persian: 'persa',
 }
 
+/** The Romanian of the app has no marks on its letters. */
+const inStyle = (text: string, locale: string): string => (locale === 'ro' ? text.normalize('NFD').replace(/\p{Mn}/gu, '') : text)
+
 export function countryName(code: string, locale: string): string {
   try {
-    return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code
+    return inStyle(new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code, locale)
   } catch {
     return code
   }
+}
+
+const LANGUAGE_CODES: Record<string, string> = { spanish: 'es', catalan: 'ca', basque: 'eu', galician: 'gl', english: 'en', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', 'brazilian portuguese': 'pt-BR', dutch: 'nl', romanian: 'ro', russian: 'ru', ukrainian: 'uk', polish: 'pl', arabic: 'ar', chinese: 'zh', japanese: 'ja', korean: 'ko', greek: 'el', turkish: 'tr', swedish: 'sv', norwegian: 'no', danish: 'da', finnish: 'fi', hungarian: 'hu', czech: 'cs', slovak: 'sk', slovenian: 'sl', bulgarian: 'bg', croatian: 'hr', serbian: 'sr', hindi: 'hi', swahili: 'sw', hebrew: 'he', persian: 'fa', indonesian: 'id', thai: 'th', vietnamese: 'vi', estonian: 'et', latvian: 'lv', lithuanian: 'lt' }
+
+export function languageName(name: string, locale: string): string {
+  const code = LANGUAGE_CODES[name]
+  const text = inStyle((code && new Intl.DisplayNames([locale], { type: 'language' }).of(code)) || name, locale)
+  return text[0]!.toUpperCase() + text.slice(1)
 }
 
 export const flag = (code: string): string =>
@@ -110,24 +121,25 @@ export function rowsFrom(file: IndexFile): Row[] {
  * Every typed word must begin a word of the name, place, language, genre or country.
  * Matches in the name go first, then the preferred country, then the most used.
  */
-export function search(rows: Row[], query: Query, preferred: string): Row[] {
+export function search(rows: Row[], query: Query, preferred: string, locale = 'es'): Row[] {
   const words = fold(query.text ?? '').split(' ').filter(Boolean).slice(0, 8)
-  const countries = new Map<string, string>()
-  const countryText = (code: string): string => {
-    let text = countries.get(code)
-    if (text === undefined) {
-      text = ` ${fold(`${countryName(code, 'es')} ${countryName(code, 'en')}`)} `
-      countries.set(code, text)
-    }
+  const known = new Map<string, string>()
+  const remembered = (key: string, write: () => string): string => {
+    let text = known.get(key)
+    if (text === undefined) known.set(key, text = ` ${fold(write())} `)
     return text
   }
+  const locales = [...new Set(['es', 'en', locale])]
+  const countryText = (code: string) => remembered(code, () => locales.map((one) => countryName(code, one)).join(' '))
+  // The rows already have the languages in Spanish and English.
+  const languageText = (names: string) => (locales.length < 3 ? '' : remembered(names, () => names.split(',').filter(Boolean).map((one) => languageName(one, locale)).join(' ')))
   const ranked: [Row[], Row[], Row[], Row[]] = [[], [], [], []]
   for (const row of rows) {
     if (query.country && row.country !== query.country) continue
     if (query.region !== undefined && row.region !== query.region) continue
     if (query.category !== undefined && !(row.categories & (1 << query.category))) continue
     if (query.language && !row.language.split(',').includes(query.language)) continue
-    if (!words.every((word) => row.text.includes(` ${word}`) || countryText(row.country).includes(` ${word}`))) continue
+    if (!words.every((word) => row.text.includes(` ${word}`) || countryText(row.country).includes(` ${word}`) || languageText(row.language).includes(` ${word}`))) continue
     const inName = words.every((word) => row.name.includes(` ${word}`))
     ranked[(inName ? 0 : 2) + (row.country === preferred ? 0 : 1) as 0 | 1 | 2 | 3].push(row)
   }

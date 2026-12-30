@@ -1,3 +1,5 @@
+import { loadLanguage } from './i18n'
+import { isLanguage, readPhone, type Phone } from './phone'
 import type { Appearance, Language, Station } from './types'
 
 /** What the listener keeps. It lives only in this device. */
@@ -6,8 +8,11 @@ export interface Library {
   recents: Station[]
   last: Station | undefined
   country: string
+  /** The listener chose the country. If not, it follows the phone. */
+  ownCountry: boolean
   region: string
   language: Language
+  ownLanguage: boolean
   appearance: Appearance
   logos: boolean
   /** Takes part in the live counter. */
@@ -20,10 +25,8 @@ export interface Library {
 const KEY = 'radiosat.library'
 const RECENTS = 50
 
-const browserLanguage = (): Language => (navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en')
-
-const initial = (): Library => ({
-  favourites: [], recents: [], last: undefined, country: 'ES', region: '', language: browserLanguage(), appearance: 'dark', logos: true, live: true, look: 2,
+const initial = ({ country, language }: Phone): Library => ({
+  favourites: [], recents: [], last: undefined, country, ownCountry: false, region: '', language, ownLanguage: false, appearance: 'dark', logos: true, live: true, look: 2,
 })
 
 const isStation = (value: unknown): value is Station => {
@@ -32,22 +35,30 @@ const isStation = (value: unknown): value is Station => {
 }
 
 /** Saved data can come from an older version, so each field is checked. */
-export function parse(text: string | null): Library {
-  const base = initial()
+export function parse(text: string | null, phone: Phone = readPhone()): Library {
+  const base = initial(phone)
   let saved: Partial<Record<keyof Library, unknown>>
   try {
     saved = (JSON.parse(text ?? '{}') ?? {}) as typeof saved
   } catch {
     return base
   }
+  // Until 2026-12-30 the app saved Spain, and Spanish or English, without asking. Only another value was a choice.
+  const country = typeof saved.country === 'string' && /^[A-Z]{2}$/.test(saved.country) ? saved.country : ''
+  const ownCountry = !!country && (typeof saved.ownCountry === 'boolean' ? saved.ownCountry : country !== 'ES')
+  const language = isLanguage(saved.language) ? saved.language : undefined
+  const ownLanguage = !!language && (typeof saved.ownLanguage === 'boolean' ? saved.ownLanguage : language !== (phone.language === 'es' ? 'es' : 'en'))
   const list = (value: unknown) => (Array.isArray(value) ? value.filter(isStation) : [])
   return {
     favourites: list(saved.favourites),
     recents: list(saved.recents).slice(0, RECENTS),
     last: isStation(saved.last) ? saved.last : undefined,
-    country: typeof saved.country === 'string' && /^[A-Z]{2}$/.test(saved.country) ? saved.country : base.country,
-    region: typeof saved.region === 'string' ? saved.region : '',
-    language: saved.language === 'es' || saved.language === 'en' ? saved.language : base.language,
+    country: ownCountry ? country : phone.country,
+    ownCountry,
+    // A region belongs to its country.
+    region: typeof saved.region === 'string' && (ownCountry || country === phone.country) ? saved.region : '',
+    language: ownLanguage ? language! : phone.language,
+    ownLanguage,
     appearance: saved.look === 2 && (saved.appearance === 'light' || saved.appearance === 'auto') ? saved.appearance : 'dark',
     logos: saved.logos !== false,
     live: saved.live !== false,
@@ -73,6 +84,16 @@ export function update(change: Partial<Library>): void {
   library = { ...library, ...change }
   try { localStorage.setItem(KEY, JSON.stringify(library)) } catch { /* private mode: kept until the app closes */ }
   listeners.forEach((listener) => listener())
+}
+
+/** The phone can change of country or language while the app is open. */
+export async function followPhone(): Promise<void> {
+  const phone = readPhone()
+  if (!library.ownLanguage) await loadLanguage(phone.language)
+  const country = library.ownCountry ? library.country : phone.country
+  const language = library.ownLanguage ? library.language : phone.language
+  if (country === library.country && language === library.language) return
+  update({ country, language, region: country === library.country ? library.region : '' })
 }
 
 export const isFavourite = (id: string): boolean => library.favourites.some((one) => one.id === id)
@@ -103,6 +124,6 @@ if (typeof addEventListener === 'function') {
   addEventListener('storage', (event) => {
     if (event.key !== KEY) return
     library = parse(event.newValue)
-    listeners.forEach((listener) => listener())
+    void loadLanguage(library.language).then(() => listeners.forEach((listener) => listener()))
   })
 }

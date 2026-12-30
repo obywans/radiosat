@@ -15,4 +15,4 @@ export interface Station {
 }
 
 export type Appearance = 'auto' | 'light' | 'dark'
-export type Language = 'es' | 'en'
+export type Language = 'es' | 'en' | 'da' | 'de' | 'fr' | 'it' | 'nl' | 'nb' | 'pl' | 'pt' | 'ro' | 'sv'

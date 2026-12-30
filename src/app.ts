@@ -3,7 +3,7 @@ import { lockScreenImages } from './artwork'
 import { currentAddress } from './catalog'
 import { isStandalone, record, watchBackground } from './diagnostics'
 import { translate, type Text } from './i18n'
-import { getLibrary, remember, subscribeLibrary } from './library'
+import { followPhone, getLibrary, remember, subscribeLibrary } from './library'
 import { LiveCount } from './live'
 import { connectSystem } from './media'
 import { watchTitles } from './metadata'
@@ -32,6 +32,7 @@ export function startServices(): void {
   player.subscribe(live.sync)
   subscribeLibrary(live.sync)
   document.addEventListener('visibilitychange', live.hurry)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void followPhone() })
   addEventListener('online', live.hurry)
   addEventListener('offline', live.sync)
   live.sync()
