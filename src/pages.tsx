@@ -1,6 +1,6 @@
 import { Globe, HORIZON, WHOLE, signalOf, useWorld } from './GlobeCanvas'
 import { coordinates, locate, nearestCountry } from './globe'
-import { useCallback, useDeferredValue, useMemo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useDeferredValue, useMemo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { href, player, useLibrary, useLive, useLoad, usePlayer, useText } from './app'
 import { EUROPE, countryName, details, flag, fold, languageName, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
@@ -21,9 +21,21 @@ const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent)
 export function Home() {
   const text = useText()
   const { favourites, recents, country, region, language } = useLibrary()
+  const [query, setQuery] = useState(NO_SEARCH)
+  const searching = fold(query.words).trim() !== ''
+  // The best results are at the top. Chrome returns a promise from scrollTo, and React would take it as a cleanup.
+  useLayoutEffect(() => { scrollTo(0, 0) }, [query.words])
+  // An empty field also removes the filters, because they are no longer on screen.
+  const field = <SearchField value={query.words} onChange={(words) => setQuery(words ? { ...query, words } : NO_SEARCH)} label={text('searchHint')} />
+  if (searching) return (
+    <>
+      <Stage field={field} searching />
+      <Ready load={rowsOf} keys={[]}>{(rows) => <SearchResults rows={rows} query={query} change={(part) => setQuery({ ...query, ...part })} />}</Ready>
+    </>
+  )
   return (
     <>
-      <Stage />
+      <Stage field={field} />
       {isIPhone && !isStandalone() && (
         <a className="notice" href={href('install')}><Icon name="share" size={28} /><span><strong>{text('installShort')}</strong><small>{text('installHint')}</small></span><Icon name="forward" size={16} /></a>
       )}
@@ -66,8 +78,8 @@ function LiveBadge() {
   )
 }
 
-/** Opening shot: the night side of the Earth, over the place of the station. */
-function Stage() {
+/** Opening shot: the night side of the Earth, over the place of the station. During a search only its bar stays. */
+function Stage({ field, searching = false }: { field: ReactNode; searching?: boolean }) {
   const text = useText()
   const { language } = useLibrary()
   const { station, status } = usePlayer()
@@ -86,14 +98,15 @@ function Stage() {
   const active = isActive(status)
   const place = station && [station.city || station.region, countryName(station.country, language)].filter(Boolean).join(', ')
   return (
-    <section className="stage" ref={stage}>
-      <Globe world={world} shot={HORIZON} station={station} signal={signalOf(status)} />
+    <section className={`stage ${searching ? 'searching' : ''}`} ref={stage}>
+      {!searching && <Globe world={world} shot={HORIZON} station={station} signal={signalOf(status)} />}
       <header className="stage-bar">
         <h1>RadioSat</h1>
         <LiveBadge />
         <a className="icon-button glass" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>
       </header>
-      <div className="stage-title">
+      {field}
+      {!searching && <div className="stage-title">
         {station ? (
           <>
             <p className={`eyebrow ${status === 'playing' ? 'on' : ''}`}>{text(status === 'playing' ? 'liveFrom' : active ? 'tuning' : 'lastSignal')} {place}</p>
@@ -111,7 +124,7 @@ function Stage() {
             <div className="stage-actions"><a className="pill strong" href={href('explore')}>{text('exploreWorld')}</a></div>
           </>
         )}
-      </div>
+      </div>}
     </section>
   )
 }
@@ -290,8 +303,9 @@ function SearchField({ value, onChange, label }: { value: string; onChange: (val
   )
 }
 
+const NO_SEARCH = { words: '', country: '', spoken: '', category: '' }
 /** Survives a visit to another screen. */
-let lastSearch = { words: '', country: '', spoken: '', category: '' }
+let lastSearch = NO_SEARCH
 
 export function Search() {
   const text = useText()

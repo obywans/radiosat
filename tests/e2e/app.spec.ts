@@ -61,6 +61,23 @@ test('searches by name, city, language and genre', async ({ page }) => {
   await expect(page.getByText('No hay emisoras con esa búsqueda.')).toBeVisible()
 })
 
+test('searches from the home screen without losing the keyboard', async ({ page }) => {
+  await page.goto('')
+  const field = page.getByRole('searchbox')
+  await expect(field).toBeInViewport()
+  await field.click()
+  await page.evaluate(() => scrollTo(0, 60))
+  await page.keyboard.type('marbella', { delay: 40 })
+  await expect(field).toHaveValue('marbella')
+  await expect(field).toBeFocused()
+  await expect(page.locator('.row-main').first()).toContainText(/marbella/i)
+  await expect(page.locator('.row-main').first()).toBeInViewport()
+  await expect(page.locator('.shelf')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Borrar' }).click()
+  await expect(page.getByRole('heading', { name: 'Grandes cadenas de España' })).toBeVisible()
+  await expect(page.locator('.row')).toHaveCount(0)
+})
+
 test('keeps the favourites and the settings after closing', async ({ page }) => {
   await page.goto('#/country/ES')
   const star = page.locator('.row .star').first()
