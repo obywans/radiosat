@@ -22,6 +22,8 @@ export interface PlayerOptions {
   outageLimit?: number
   /** Time without progress that counts as a cut. */
   stallLimit?: number
+  /** Time without sound after opening an address. Longer than a cut: slow networks must fill the buffer. */
+  connectLimit?: number
   tick?: number
   /** Finds the new address of a station that does not answer. */
   findAddress?: (id: string) => Promise<string | undefined>
@@ -44,6 +46,7 @@ export class Player {
   private readonly firstAttempts: number
   private readonly outageLimit: number
   private readonly stallLimit: number
+  private readonly connectLimit: number
   private readonly findAddress: ((id: string) => Promise<string | undefined>) | undefined
   private readonly isOnline: () => boolean
   private readonly log: (event: string, detail?: string) => void
@@ -51,7 +54,9 @@ export class Player {
   private attempt = 0
   private hasPlayed = false
   private outageStart = 0
-  private askedDirectory = false
+  private lookup: 'none' | 'asking' | 'done' = 'none'
+  /** There are no attempts left: only a new address can help. */
+  private exhausted = false
   private replacement: string | undefined
   private retry: ReturnType<typeof setTimeout> | undefined
   private generation = 0
@@ -65,6 +70,7 @@ export class Player {
     this.firstAttempts = options.firstAttempts ?? 3
     this.outageLimit = options.outageLimit ?? 300_000
     this.stallLimit = options.stallLimit ?? 12_000
+    this.connectLimit = options.connectLimit ?? 20_000
     this.findAddress = options.findAddress
     this.isOnline = options.isOnline ?? (() => navigator.onLine)
     this.log = options.log ?? (() => undefined)
@@ -95,7 +101,8 @@ export class Player {
   play(station: Station, queue: Station[] = []): void {
     this.attempt = 0
     this.hasPlayed = false
-    this.askedDirectory = false
+    this.lookup = 'none'
+    this.exhausted = false
     this.replacement = undefined
     this.wasInterrupted = false
     this.set({ station, queue: queue.some((one) => one.id === station.id) ? queue : [station], status: 'connecting', title: '' })
@@ -231,7 +238,7 @@ export class Player {
     this.progressed()
     const { status } = this.state
     if (status !== 'playing' && status !== 'connecting' && !(status === 'reconnecting' && this.retry === undefined)) return
-    if (Date.now() - this.lastProgress >= this.stallLimit) this.recover('silence')
+    if (Date.now() - this.lastProgress >= (status === 'playing' ? this.stallLimit : this.connectLimit)) this.recover('silence')
   }
 
   private recover(reason: string): void {
@@ -246,29 +253,33 @@ export class Player {
 
     this.attempt++
     const finished = this.hasPlayed ? now - this.outageStart >= this.outageLimit : this.attempt >= this.firstAttempts
-    if (this.findAddress && !this.askedDirectory && (finished || this.attempt === 2)) {
-      this.askedDirectory = true
-      void this.tryNewAddress(finished)
-      if (finished) return
-    } else if (finished) {
-      return this.halt('failed')
+    if (this.findAddress && this.lookup === 'none' && (finished || this.attempt === 2)) {
+      this.lookup = 'asking'
+      void this.tryNewAddress()
     }
+    if (finished && this.lookup !== 'asking') return this.halt('failed')
+    this.exhausted = finished
     this.set({ status: this.hasPlayed ? 'reconnecting' : 'connecting', title: '' })
+    if (finished) return
     const wait = this.delays[Math.min(this.attempt - 1, this.delays.length - 1)] ?? 0
     // The first attempt does not wait: iOS can stop the clocks of a silent page.
     if (wait === 0) this.open()
     else this.retry = setTimeout(() => { this.retry = undefined; this.open() }, wait)
   }
 
-  private async tryNewAddress(isLastChance: boolean): Promise<void> {
-    const id = this.state.station?.id
-    const url = id ? await this.findAddress!(id) : undefined
-    if (id !== this.state.station?.id || !isActive(this.state.status)) return
-    if (url && url !== this.state.station?.url) {
+  private async tryNewAddress(): Promise<void> {
+    const { station } = this.state
+    const url = await this.findAddress!(station!.id).catch(() => undefined)
+    // The listener may have paused or chosen another station while the directory answered.
+    if (this.lookup !== 'asking' || station !== this.state.station) return
+    this.lookup = 'done'
+    if (!isActive(this.state.status) || this.state.status === 'playing') return
+    if (url && url !== station!.url) {
       this.log('new address')
       this.replacement = url
-      if (isLastChance) { this.attempt = this.firstAttempts - 2; this.open() }
-    } else if (isLastChance) {
+      this.attempt = 0
+      this.open()
+    } else if (this.exhausted) {
       this.halt('failed')
     }
   }

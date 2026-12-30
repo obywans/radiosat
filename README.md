@@ -1,5 +1,71 @@
 # Ondavera
 
-Radio en directo para el iPhone, como app web. Sin anuncios, sin cuenta y sin pagos.
+Radio en directo de España y del mundo para el iPhone. Es una app web: se instala desde Safari, sin App Store y sin certificados.
 
-En construcción: esta entrega solo prueba el audio en segundo plano en un iPhone real.
+**https://obywans.github.io/ondavera/**
+
+No tiene anuncios, cuenta, pagos ni rastreo. La publicidad que emite cada emisora forma parte de su programa y la app no la modifica.
+
+## Instalar en el iPhone
+
+1. Abre la dirección en Safari.
+2. Toca Compartir. Si no lo ves, toca antes el botón de menú que está junto a la dirección.
+3. Toca «Ver más» y elige «Añadir a pantalla de inicio».
+4. Deja activado «Abrir como app web» y toca «Añadir».
+5. Abre Ondavera desde su icono y añade allí tus favoritas. La app instalada no comparte datos con Safari.
+
+La app no caduca a los 7 días porque no lleva firma. Depende de que esta página siga publicada en GitHub Pages.
+
+## Qué incluye
+
+- 14.809 emisoras de 223 países o territorios, 1.564 de ellas en España. Todas sonaron en WebKit, el motor de Safari, el 30 de diciembre de 2026.
+- Búsqueda por nombre, ciudad, país, idioma y género.
+- Favoritas con orden propio, emisoras recientes y última emisora.
+- Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
+- Controles en la pantalla bloqueada y AirPlay, donde iOS los permite.
+- Aspecto claro y oscuro, en español e inglés.
+- Apertura sin conexión. El audio necesita red y nunca se guarda.
+
+## Qué está probado
+
+| Prueba | Dónde | Resultado |
+|---|---|---|
+| Sonido con Safari abierto | iPhone 15 Pro Max, iOS 27.3.1 | Funciona |
+| Instalación y apertura desde el icono | Simulador, iOS 27.3 | Funciona |
+| Sonido con la app en segundo plano | Simulador, iOS 27.3 | 66 s fuera, 66 s de sonido |
+| Pausa desde la pantalla bloqueada | Simulador, iOS 27.3 | Funciona |
+| Reproducir desde la pantalla bloqueada, 15 s después de la pausa | Simulador, iOS 27.3 | No actúa hasta abrir la app |
+| Cerrar la app, abrirla y reproducir | Simulador, iOS 27.3 | Funciona |
+| Segundo plano, bloqueo, llamadas, Bluetooth y AirPlay | iPhone 15 Pro Max | Sin probar |
+
+El fallo de la pausa coincide con el [aviso 243258 de WebKit](https://bugs.webkit.org/show_bug.cgi?id=243258), que sigue abierto.
+
+## Límites
+
+- Una página segura solo puede reproducir direcciones `https`. Las emisoras que solo emiten por `http` no están en el catálogo.
+- Chrome 161 de escritorio tarda más de 30 segundos en empezar un MP3 en directo. Safari tarda unos 3.
+- El volumen se cambia con los botones del iPhone. iOS no deja que una web lo controle.
+- El título de la canción solo aparece con algunas emisoras, porque el navegador no puede leer el que va dentro del audio.
+
+## Desarrollo
+
+```sh
+npm ci
+npm run dev
+npm test                 # motor de audio, búsqueda y catálogo
+npx playwright install webkit chromium firefox
+npm run e2e              # WebKit, Chromium y Firefox
+npm run build
+```
+
+React y React DOM son las únicas dependencias de la app publicada. Cada cambio en `main` se publica con GitHub Actions.
+
+El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan.
+
+## Fuentes y derechos
+
+- Emisoras: [Radio Browser](https://www.radio-browser.info), directorio comunitario de dominio público.
+- Lugares: [GeoNames](https://www.geonames.org), CC BY 4.0.
+- Código: licencia MIT.
+
+La app enlaza a los servidores de cada emisora. No copia ni retransmite su audio. Los nombres y logotipos pertenecen a sus titulares. Si representas a una emisora y quieres que salga del catálogo, abre un aviso en este repositorio.

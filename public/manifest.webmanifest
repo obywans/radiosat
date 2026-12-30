@@ -7,8 +7,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#14110f",
-  "theme_color": "#14110f",
+  "background_color": "#07161d",
+  "theme_color": "#07161d",
   "categories": [
     "music",
     "news"

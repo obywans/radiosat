@@ -29,18 +29,18 @@ self.addEventListener('fetch', (event) => {
   if (!url.pathname.startsWith(new URL(self.registration.scope).pathname)) return
 
   if (request.mode === 'navigate') {
-    event.respondWith(caches.match('./', { cacheName: SHELL }).then((page) => page ?? fetch(request)))
+    event.respondWith(caches.match('./', { cacheName: SHELL, ignoreVary: true }).then((page) => page ?? fetch(request)))
   } else if (url.pathname.includes('/data/')) {
     event.respondWith(staleWhileRevalidate(event))
   } else {
-    event.respondWith(caches.match(request, { cacheName: SHELL }).then((file) => file ?? fetch(request)))
+    event.respondWith(caches.match(request, { cacheName: SHELL, ignoreVary: true }).then((file) => file ?? fetch(request)))
   }
 })
 
 /** Catalogue files: answer at once with the saved copy and renew it for the next time. */
 async function staleWhileRevalidate(event) {
   const cache = await caches.open(DATA)
-  const saved = (await cache.match(event.request)) ?? (await caches.match(event.request, { cacheName: SHELL }))
+  const saved = (await cache.match(event.request, { ignoreVary: true })) ?? (await caches.match(event.request, { cacheName: SHELL, ignoreVary: true }))
   const fresh = fetch(event.request).then(async (response) => {
     if (response.ok) await cache.put(event.request, response.clone())
     return response

@@ -1,0 +1,65 @@
+import type { Language } from './types'
+
+const es = {
+  home: 'Inicio', explore: 'Explorar', search: 'Buscar', favourites: 'Favoritas', recents: 'Recientes', settings: 'Ajustes',
+  countries: 'Países', categories: 'Categorías', player: 'Reproductor', back: 'Atrás', close: 'Cerrar', seeAll: 'Ver todo',
+  play: 'Reproducir', pause: 'Pausa', next: 'Emisora siguiente', previous: 'Emisora anterior', volume: 'Volumen', airplay: 'AirPlay',
+  addFavourite: 'Añadir a favoritas', removeFavourite: 'Quitar de favoritas', moveUp: 'Subir', moveDown: 'Bajar', edit: 'Ordenar', done: 'Hecho',
+  idle: 'Elige una emisora', connecting: 'Conectando…', playing: 'En directo', reconnecting: 'Recuperando la señal…', offline: 'Sin conexión. Seguirá al volver la red.',
+  paused: 'En pausa', blocked: 'Toca reproducir para continuar', failed: 'La emisora no responde. Prueba más tarde o elige otra.',
+  keepListening: 'Seguir escuchando', national: 'Grandes cadenas de España', popularIn: 'Más escuchadas: {0}', near: 'Cerca de ti: {0}', europe: 'Europa', world: 'Resto del mundo',
+  chooseRegion: 'Elige tu comunidad', chooseRegionHint: 'Aquí verás tus emisoras locales.',
+  searchHint: 'Emisora, ciudad, país, idioma o género', clear: 'Borrar', allCountries: 'Todos los países', allLanguages: 'Todos los idiomas', allGenres: 'Todos los géneros', allRegions: 'Todas las zonas',
+  results: '{0} emisoras', oneResult: '1 emisora', noResults: 'No hay emisoras con esa búsqueda.', noResultsHint: 'Prueba con menos palabras o quita un filtro.',
+  directory: 'Buscar «{0}» en el directorio completo', directoryTitle: 'Directorio completo', directoryHint: 'Estas emisoras no están comprobadas. Alguna puede no sonar.', directoryEmpty: 'El directorio no tiene más emisoras con ese nombre.', directoryFailed: 'El directorio no responde. Prueba más tarde.',
+  country: 'País', language: 'Idioma', genre: 'Género', region: 'Zona', filterCountries: 'Buscar un país',
+  noFavourites: 'Todavía no tienes favoritas.', noFavouritesHint: 'Toca la estrella de una emisora y la verás aquí.', noRecents: 'Todavía no has escuchado nada.', noRecentsHint: 'Las emisoras que pongas aparecerán aquí.', clearRecents: 'Borrar recientes',
+  loading: 'Cargando emisoras…', loadFailed: 'No se pudo cargar el catálogo.', retry: 'Reintentar', onlyIn: 'Solo {0}', everywhere: 'Todo el mundo',
+  appearance: 'Aspecto', auto: 'Automático', light: 'Claro', dark: 'Oscuro', appLanguage: 'Idioma de la app', myCountry: 'Mi país', myRegion: 'Mi comunidad o región', none: 'Sin elegir',
+  logos: 'Mostrar logotipos', logosHint: 'Se cargan desde la web de cada emisora. Sin ellos verás las iniciales.',
+  install: 'Instalar en el iPhone', installShort: 'Ponla en tu pantalla de inicio', installHint: 'Se abre como una app y no caduca.',
+  install1: 'Abre esta página en Safari.', install2: 'Toca Compartir. Si no lo ves, toca antes el botón de menú que está junto a la dirección.', install3: 'Toca «Ver más» y elige «Añadir a pantalla de inicio».', install4: 'Deja activado «Abrir como app web» y toca «Añadir».', install5: 'Abre Ondavera desde su icono y añade allí tus favoritas.',
+  installNote: 'La app instalada guarda sus propias favoritas, aparte de las de Safari. No usa certificados, así que no caduca a los 7 días. Funciona mientras esta página siga publicada en GitHub Pages.',
+  pauseNote: 'Si pausas desde la pantalla bloqueada y pasan unos segundos, iOS detiene la app. Ábrela para seguir escuchando.',
+  diagnostics: 'Diagnóstico de audio', diagnosticsHint: 'Registro local de cortes y reconexiones. Solo sale de aquí si lo copias.', copy: 'Copiar informe', copied: 'Copiado', clearLog: 'Borrar registro',
+  about: 'Acerca de', aboutText: 'Sin anuncios, sin cuenta, sin pagos y sin rastreo. La app no añade publicidad; la que emite cada emisora forma parte de su programa.',
+  sources: 'Emisoras: Radio Browser, directorio comunitario de dominio público. Lugares: GeoNames, CC BY 4.0. Los nombres y logotipos son de sus emisoras.',
+  privacy: 'Privacidad', code: 'Código fuente', website: 'Web de la emisora', checked: 'Catálogo comprobado el {0}', skip: 'Ir al contenido', live: 'Sonando',
+}
+
+const en: typeof es = {
+  home: 'Home', explore: 'Explore', search: 'Search', favourites: 'Favourites', recents: 'Recent', settings: 'Settings',
+  countries: 'Countries', categories: 'Categories', player: 'Player', back: 'Back', close: 'Close', seeAll: 'See all',
+  play: 'Play', pause: 'Pause', next: 'Next station', previous: 'Previous station', volume: 'Volume', airplay: 'AirPlay',
+  addFavourite: 'Add to favourites', removeFavourite: 'Remove from favourites', moveUp: 'Move up', moveDown: 'Move down', edit: 'Reorder', done: 'Done',
+  idle: 'Choose a station', connecting: 'Connecting…', playing: 'Live', reconnecting: 'Recovering the signal…', offline: 'No connection. It resumes when the network returns.',
+  paused: 'Paused', blocked: 'Tap play to continue', failed: 'The station does not answer. Try later or choose another.',
+  keepListening: 'Keep listening', national: 'National networks of Spain', popularIn: 'Most played: {0}', near: 'Near you: {0}', europe: 'Europe', world: 'Rest of the world',
+  chooseRegion: 'Choose your region', chooseRegionHint: 'Your local stations will appear here.',
+  searchHint: 'Station, city, country, language or genre', clear: 'Clear', allCountries: 'All countries', allLanguages: 'All languages', allGenres: 'All genres', allRegions: 'All areas',
+  results: '{0} stations', oneResult: '1 station', noResults: 'No stations match this search.', noResultsHint: 'Try fewer words or remove a filter.',
+  directory: 'Search “{0}” in the full directory', directoryTitle: 'Full directory', directoryHint: 'These stations are not checked. Some may not play.', directoryEmpty: 'The directory has no more stations with that name.', directoryFailed: 'The directory does not answer. Try later.',
+  country: 'Country', language: 'Language', genre: 'Genre', region: 'Area', filterCountries: 'Find a country',
+  noFavourites: 'You have no favourites yet.', noFavouritesHint: 'Tap the star of a station to keep it here.', noRecents: 'You have not played anything yet.', noRecentsHint: 'The stations you play will appear here.', clearRecents: 'Clear recent stations',
+  loading: 'Loading stations…', loadFailed: 'The catalogue could not load.', retry: 'Try again', onlyIn: 'Only {0}', everywhere: 'Worldwide',
+  appearance: 'Appearance', auto: 'Automatic', light: 'Light', dark: 'Dark', appLanguage: 'App language', myCountry: 'My country', myRegion: 'My region', none: 'Not chosen',
+  logos: 'Show logos', logosHint: 'They load from the website of each station. Without them you see the initials.',
+  install: 'Install on iPhone', installShort: 'Put it on your Home Screen', installHint: 'It opens like an app and does not expire.',
+  install1: 'Open this page in Safari.', install2: 'Tap Share. If you do not see it, tap the menu button next to the address first.', install3: 'Tap “View More” and choose “Add to Home Screen”.', install4: 'Leave “Open as Web App” on and tap “Add”.', install5: 'Open Ondavera from its icon and add your favourites there.',
+  installNote: 'The installed app keeps its own favourites, separate from Safari. It uses no certificates, so it does not expire after 7 days. It works while this page stays published on GitHub Pages.',
+  pauseNote: 'If you pause from the Lock Screen, iOS stops the app after a few seconds. Open it to keep listening.',
+  diagnostics: 'Audio diagnostics', diagnosticsHint: 'Local log of cuts and reconnections. It leaves this device only if you copy it.', copy: 'Copy report', copied: 'Copied', clearLog: 'Clear log',
+  about: 'About', aboutText: 'No advertising, no account, no payments and no tracking. The app adds no adverts; those on air belong to each station.',
+  sources: 'Stations: Radio Browser, a public domain community directory. Places: GeoNames, CC BY 4.0. Names and logos belong to their stations.',
+  privacy: 'Privacy', code: 'Source code', website: 'Station website', checked: 'Catalogue checked on {0}', skip: 'Skip to content', live: 'Playing',
+}
+
+const CATEGORIES: Record<Language, string[]> = {
+  es: ['Noticias y tertulia', 'Deportes', 'Pop y éxitos', 'Rock e indie', 'Electrónica', 'Latina', 'Flamenco y copla', 'Clásica', 'Jazz, blues y soul', 'Clásicos', 'Urbana', 'Relax', 'Cultura y mundo', 'Religión'],
+  en: ['News & talk', 'Sports', 'Pop & hits', 'Rock & indie', 'Electronic', 'Latin', 'Flamenco & copla', 'Classical', 'Jazz, blues & soul', 'Oldies', 'Urban', 'Chill', 'Culture & world', 'Religion'],
+}
+
+export type Text = keyof typeof es
+export const categoryNames = (language: Language): string[] => CATEGORIES[language]
+export const translate = (language: Language, key: Text, value?: string | number): string =>
+  (language === 'es' ? es : en)[key].replace('{0}', String(value ?? ''))

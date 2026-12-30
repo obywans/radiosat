@@ -1,0 +1,368 @@
+import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react'
+import { href, player, useLibrary, usePlayer, useText } from './app'
+import { tile } from './artwork'
+import { EUROPE, countryName, details, flag, fold, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
+import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
+import { categoryNames } from './i18n'
+import { Icon } from './icons'
+import { clearRecents, moveFavourite, update } from './library'
+import { Artwork, Empty, Page, Ready, RowList, Select, Shelf, StationList, StationRow } from './parts'
+import type { Appearance, Language, Station } from './types'
+
+const rowsOf = async (): Promise<Row[]> => (await loadIndex()).rows
+const sorted = (codes: string[], language: Language) => codes.map((code): [string, string] => [code, countryName(code, language)]).sort((a, b) => a[1].localeCompare(b[1], language))
+const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent)
+
+// ---- Home
+
+export function Home() {
+  const text = useText()
+  const { favourites, recents, last, country, region, language } = useLibrary()
+  const { status } = usePlayer()
+  return (
+    <Page title="Ondavera" action={<a className="icon-button" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>}>
+      {isIPhone && !isStandalone() && (
+        <a className="notice" href={href('install')}><Icon name="share" size={28} /><span><strong>{text('installShort')}</strong><small>{text('installHint')}</small></span><Icon name="forward" size={16} /></a>
+      )}
+      {last && (status === 'idle' || status === 'paused') && <Resume station={last} />}
+      <Shelf title={text('favourites')} stations={favourites.slice(0, 20)} more={href('favourites')} />
+      <Ready load={loadHome} keys={[]}>
+        {(home) => (
+          <>
+            {country === 'ES' && <Shelf title={text('national')} stations={home.networks} more={href('country', 'ES')} />}
+            {country !== 'ES' && <Popular country={country} />}
+            {region ? <Popular country={country} region={region} /> : (
+              <a className="notice" href={href('settings')}><Icon name="pin" size={28} /><span><strong>{text('chooseRegion')}</strong><small>{text('chooseRegionHint')}</small></span><Icon name="forward" size={16} /></a>
+            )}
+            <Shelf title={text('recents')} stations={recents.slice(0, 20)} more={href('recents')} />
+            <section className="block"><header><h2>{text('categories')}</h2><a href={href('categories')}>{text('seeAll')}</a></header><CategoryGrid limit={6} /></section>
+            <Shelf title={text('europe')} stations={home.europe} more={href('countries')} />
+            <Shelf title={text('world')} stations={home.world} more={href('countries')} />
+            <p className="footnote">{text('checked', new Date(home.built).toLocaleDateString(language, { dateStyle: 'long' }))}</p>
+          </>
+        )}
+      </Ready>
+    </Page>
+  )
+}
+
+function Resume({ station }: { station: Station }) {
+  const text = useText()
+  const [from, to] = tile(station.id)
+  return (
+    <button className="resume" style={{ background: `linear-gradient(120deg, ${from}, ${to})` }} onClick={() => player.play(station)}>
+      <Artwork station={station} />
+      <span><small>{text('keepListening')}</small><strong>{station.name}</strong></span>
+      <Icon name="play" size={28} />
+    </button>
+  )
+}
+
+function Popular({ country, region }: { country: string; region?: string }) {
+  const text = useText()
+  const { language } = useLibrary()
+  const load = async () => details(search(await rowsOf(), { country, ...(region ? { region } : {}) }, country).slice(0, 20))
+  return (
+    <Ready load={load} keys={[country, region]}>
+      {(stations) => <Shelf title={region ? text('near', region) : text('popularIn', countryName(country, language))} stations={stations} more={href('country', country, ...(region ? [region] : []))} />}
+    </Ready>
+  )
+}
+
+function CategoryGrid({ limit }: { limit?: number }) {
+  const { language } = useLibrary()
+  return (
+    <ul className="categories">
+      {categoryNames(language).slice(0, limit).map((name, index) => {
+        const [from, to] = tile(`category-${index * 7}`)
+        return <li key={name}><a href={href('category', String(index))} style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}>{name}</a></li>
+      })}
+    </ul>
+  )
+}
+
+// ---- Explore
+
+export function Explore() {
+  const text = useText()
+  const { language, country } = useLibrary()
+  return (
+    <Page title={text('explore')}>
+      <section className="block"><header><h2>{text('countries')}</h2><a href={href('countries')}>{text('seeAll')}</a></header>
+        <Ready load={rowsOf} keys={[]}>{(rows) => <CountryLinks codes={[...new Set([country, 'ES', ...topCountries(rows)])].slice(0, 8)} rows={rows} language={language} />}</Ready>
+      </section>
+      <section className="block"><header><h2>{text('categories')}</h2></header><CategoryGrid /></section>
+    </Page>
+  )
+}
+
+function topCountries(rows: Row[]): string[] {
+  const seen = new Set<string>()
+  for (const row of rows) if (EUROPE.has(row.country)) seen.add(row.country)
+  return [...seen]
+}
+
+function CountryLinks({ codes, rows, language }: { codes: string[]; rows: Row[]; language: Language }) {
+  const counts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const row of rows) map.set(row.country, (map.get(row.country) ?? 0) + 1)
+    return map
+  }, [rows])
+  return (
+    <ul className="links">
+      {codes.filter((code) => counts.has(code)).map((code) => (
+        <li key={code}><a href={href('country', code)}><span aria-hidden="true">{flag(code)}</span><strong>{countryName(code, language)}</strong><small>{counts.get(code)!.toLocaleString(language)}</small><Icon name="forward" size={14} /></a></li>
+      ))}
+    </ul>
+  )
+}
+
+export function Countries() {
+  const text = useText()
+  const { language } = useLibrary()
+  const [filter, setFilter] = useState('')
+  return (
+    <Page title={text('countries')} back>
+      <SearchField value={filter} onChange={setFilter} label={text('filterCountries')} />
+      <Ready load={rowsOf} keys={[]}>
+        {(rows) => {
+          const all = sorted([...new Set(rows.map((row) => row.country))].filter(Boolean), language).filter(([, name]) => fold(name).includes(fold(filter)))
+          const groups = [[text('europe'), all.filter(([code]) => EUROPE.has(code))], [text('world'), all.filter(([code]) => !EUROPE.has(code))]] as const
+          return groups.map(([title, list]) => list.length > 0 && (
+            <section className="block" key={title}><header><h2>{title}</h2></header><CountryLinks codes={list.map(([code]) => code)} rows={rows} language={language} /></section>
+          ))
+        }}
+      </Ready>
+    </Page>
+  )
+}
+
+export function Country({ code, region }: { code: string; region: string }) {
+  const { language } = useLibrary()
+  return <Page title={`${flag(code)} ${countryName(code, language)}`} back><Ready load={rowsOf} keys={[]}>{(rows) => <CountryStations rows={rows} code={code} region={region} />}</Ready></Page>
+}
+
+function CountryStations({ rows, code, region }: { rows: Row[]; code: string; region: string }) {
+  const text = useText()
+  const { language } = useLibrary()
+  const [category, setCategory] = useState('')
+  const all = useMemo(() => search(rows, { country: code }, code), [rows, code])
+  const regions = useMemo(() => [...new Set(all.map((row) => row.region))].filter(Boolean).sort((a, b) => a.localeCompare(b, language)), [all, language])
+  const list = useMemo(() => all.filter((row) => (!region || row.region === region) && (!category || row.categories & (1 << Number(category)))), [all, region, category])
+  return (
+    <>
+      <div className="filters">
+        {regions.length > 1 && <Select label={text('region')} value={region} onChange={(value) => location.replace(href('country', code, ...(value ? [value] : [])))} options={[['', text('allRegions')], ...regions.map((one): [string, string] => [one, one])]} />}
+        <Select label={text('genre')} value={category} onChange={setCategory} options={[['', text('allGenres')], ...categoryNames(language).map((name, index): [string, string] => [String(index), name])]} />
+      </div>
+      <Results rows={list} />
+    </>
+  )
+}
+
+export const Categories = () => <Page title={useText()('categories')} back><CategoryGrid /></Page>
+
+export function Category({ index }: { index: number }) {
+  const text = useText()
+  const { language, country } = useLibrary()
+  const [everywhere, setEverywhere] = useState(false)
+  return (
+    <Page title={categoryNames(language)[index] ?? text('categories')} back>
+      <div className="segments" role="group" aria-label={text('country')}>
+        <button aria-pressed={!everywhere} onClick={() => setEverywhere(false)}>{text('onlyIn', countryName(country, language))}</button>
+        <button aria-pressed={everywhere} onClick={() => setEverywhere(true)}>{text('everywhere')}</button>
+      </div>
+      <Ready load={rowsOf} keys={[]}>{(rows) => <Filtered rows={rows} category={index} country={everywhere ? '' : country} />}</Ready>
+    </Page>
+  )
+}
+
+function Filtered({ rows, category, country }: { rows: Row[]; category: number; country: string }) {
+  return <Results rows={useMemo(() => search(rows, { category, ...(country ? { country } : {}) }, country), [rows, category, country])} />
+}
+
+function Results({ rows }: { rows: Row[] }) {
+  const text = useText()
+  const { language } = useLibrary()
+  if (!rows.length) return <Empty icon="search" title={text('noResults')} hint={text('noResultsHint')} />
+  return <><p className="count" role="status">{rows.length === 1 ? text('oneResult') : text('results', rows.length.toLocaleString(language))}</p><RowList rows={rows} /></>
+}
+
+// ---- Search
+
+function SearchField({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+  const text = useText()
+  return (
+    <form className="search-field" role="search" onSubmit={(event) => { event.preventDefault(); (document.activeElement as HTMLElement | null)?.blur() }}>
+      <Icon name="search" size={20} />
+      <input type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={label} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} />
+      {value && <button type="button" aria-label={text('clear')} onClick={() => onChange('')}><Icon name="clear" size={20} /></button>}
+    </form>
+  )
+}
+
+/** Survives a visit to another screen. */
+let lastSearch = { words: '', country: '', spoken: '', category: '' }
+
+export function Search() {
+  const text = useText()
+  const [query, setQuery] = useState(lastSearch)
+  const change = (part: Partial<typeof lastSearch>) => setQuery((lastSearch = { ...query, ...part }))
+  return (
+    <Page title={text('search')}>
+      <SearchField value={query.words} onChange={(words) => change({ words })} label={text('searchHint')} />
+      <Ready load={rowsOf} keys={[]}>{(rows) => <SearchResults rows={rows} query={query} change={change} />}</Ready>
+    </Page>
+  )
+}
+
+function SearchResults({ rows, query, change }: { rows: Row[]; query: typeof lastSearch; change: (part: Partial<typeof lastSearch>) => void }) {
+  const text = useText()
+  const { language, country } = useLibrary()
+  const words = useDeferredValue(query.words)
+  const { country: chosen, spoken, category } = query
+  const countries = useMemo(() => sorted([...new Set(rows.map((row) => row.country))].filter(Boolean), language), [rows, language])
+  const languages = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const row of rows) for (const one of row.language.split(',')) if (one) counts.set(one, (counts.get(one) ?? 0) + 1)
+    return [...counts].filter(([, count]) => count >= 3).map(([name]) => name).sort()
+  }, [rows])
+  const found = useMemo(
+    () => search(rows, { text: words, ...(chosen && { country: chosen }), ...(spoken && { language: spoken }), ...(category && { category: Number(category) }) }, country),
+    [rows, words, chosen, spoken, category, country],
+  )
+  return (
+    <>
+      <div className="filters">
+        <Select label={text('country')} value={chosen} onChange={(value) => change({ country: value })} options={[['', text('allCountries')], ...countries]} />
+        <Select label={text('language')} value={spoken} onChange={(value) => change({ spoken: value })} options={[['', text('allLanguages')], ...languages.map((one): [string, string] => [one, languageName(one, language)])]} />
+        <Select label={text('genre')} value={category} onChange={(value) => change({ category: value })} options={[['', text('allGenres')], ...categoryNames(language).map((name, index): [string, string] => [String(index), name])]} />
+      </div>
+      <Results rows={found} />
+      {fold(words).length > 2 && <Directory key={words} words={words.trim()} known={rows} />}
+    </>
+  )
+}
+
+const LANGUAGE_CODES: Record<string, string> = { spanish: 'es', catalan: 'ca', basque: 'eu', galician: 'gl', english: 'en', french: 'fr', german: 'de', italian: 'it', portuguese: 'pt', 'brazilian portuguese': 'pt-BR', dutch: 'nl', romanian: 'ro', russian: 'ru', ukrainian: 'uk', polish: 'pl', arabic: 'ar', chinese: 'zh', japanese: 'ja', korean: 'ko', greek: 'el', turkish: 'tr', swedish: 'sv', norwegian: 'no', danish: 'da', finnish: 'fi', hungarian: 'hu', czech: 'cs', slovak: 'sk', slovenian: 'sl', bulgarian: 'bg', croatian: 'hr', serbian: 'sr', hindi: 'hi', swahili: 'sw', hebrew: 'he', persian: 'fa', indonesian: 'id', thai: 'th', vietnamese: 'vi', estonian: 'et', latvian: 'lv', lithuanian: 'lt' }
+
+function languageName(name: string, locale: Language): string {
+  const code = LANGUAGE_CODES[name]
+  const text = (code && new Intl.DisplayNames([locale], { type: 'language' }).of(code)) || name
+  return text[0]!.toUpperCase() + text.slice(1)
+}
+
+function Directory({ words, known }: { words: string; known: Row[] }) {
+  const text = useText()
+  const [asked, setAsked] = useState(false)
+  const load = async () => {
+    const [found, names] = [await searchDirectory(words), new Set(known.map((row) => `${row.country}${row.name}`))]
+    return found.filter((station) => !names.has(`${station.country} ${fold(station.name)} `))
+  }
+  if (!asked) return <button className="pill wide" onClick={() => setAsked(true)}>{text('directory', words)}</button>
+  return (
+    <section className="block"><header><h2>{text('directoryTitle')}</h2></header><p className="footnote">{text('directoryHint')}</p>
+      <Ready load={load} keys={[words]}>{(stations) => (stations.length ? <StationList stations={stations} /> : <Empty icon="search" title={text('directoryEmpty')} hint="" />)}</Ready>
+    </section>
+  )
+}
+
+// ---- Library
+
+export function Favourites() {
+  const text = useText()
+  const { favourites } = useLibrary()
+  const [sorting, setSorting] = useState(false)
+  return (
+    <Page title={text('favourites')} action={<a className="pill" href={href('recents')}><Icon name="recents" size={18} />{text('recents')}</a>}>
+      {!favourites.length && <Empty icon="star" title={text('noFavourites')} hint={text('noFavouritesHint')} />}
+      {favourites.length > 1 && <button className="pill" onClick={() => setSorting(!sorting)}>{text(sorting ? 'done' : 'edit')}</button>}
+      {sorting ? (
+        <ul className="rows">
+          {favourites.map((station, index) => (
+            <StationRow key={station.id} station={station} queue={favourites}>
+              <button className="icon-button" disabled={index === 0} aria-label={`${text('moveUp')}: ${station.name}`} onClick={() => moveFavourite(station.id, -1)}><Icon name="up" size={20} /></button>
+              <button className="icon-button" disabled={index === favourites.length - 1} aria-label={`${text('moveDown')}: ${station.name}`} onClick={() => moveFavourite(station.id, 1)}><Icon name="down" size={20} /></button>
+            </StationRow>
+          ))}
+        </ul>
+      ) : <StationList stations={favourites} />}
+    </Page>
+  )
+}
+
+export function Recents() {
+  const text = useText()
+  const { recents } = useLibrary()
+  return (
+    <Page title={text('recents')} back>
+      {recents.length ? <><StationList stations={recents} /><button className="pill wide" onClick={clearRecents}>{text('clearRecents')}</button></> : <Empty icon="recents" title={text('noRecents')} hint={text('noRecentsHint')} />}
+    </Page>
+  )
+}
+
+// ---- Settings
+
+export function Settings() {
+  const text = useText()
+  const { language, appearance, country, region, logos } = useLibrary()
+  return (
+    <Page title={text('settings')} back>
+      <section className="settings">
+        <Ready load={rowsOf} keys={[]}>
+          {(rows) => {
+            const regions = [...new Set(rows.filter((row) => row.country === country).map((row) => row.region))].filter(Boolean).sort((a, b) => a.localeCompare(b, language))
+            return (
+              <>
+                <Line label={text('myCountry')} value={country} onChange={(value) => update({ country: value, region: '' })} options={sorted([...new Set(rows.map((row) => row.country))].filter(Boolean), language)} />
+                {regions.length > 0 && <Line label={text('myRegion')} value={region} onChange={(value) => update({ region: value })} options={[['', text('none')], ...regions.map((one): [string, string] => [one, one])]} />}
+              </>
+            )
+          }}
+        </Ready>
+        <Line label={text('appLanguage')} value={language} onChange={(value) => update({ language: value as Language })} options={[['es', 'Español'], ['en', 'English']]} />
+        <Line label={text('appearance')} value={appearance} onChange={(value) => update({ appearance: value as Appearance })} options={[['auto', text('auto')], ['light', text('light')], ['dark', text('dark')]]} />
+        <label className="line"><span>{text('logos')}<small>{text('logosHint')}</small></span><input type="checkbox" className="switch" checked={logos} onChange={(event) => update({ logos: event.target.checked })} /></label>
+      </section>
+      <section className="settings">
+        <a className="line" href={href('install')}><span>{text('install')}</span><Icon name="forward" size={14} /></a>
+        <a className="line" href={href('diagnostics')}><span>{text('diagnostics')}</span><Icon name="forward" size={14} /></a>
+        <a className="line" href="https://github.com/obywans/ondavera/blob/main/PRIVACY.md" target="_blank" rel="noreferrer"><span>{text('privacy')}</span><Icon name="forward" size={14} /></a>
+        <a className="line" href="https://github.com/obywans/ondavera" target="_blank" rel="noreferrer"><span>{text('code')}</span><Icon name="forward" size={14} /></a>
+      </section>
+      <section className="prose"><h2>{text('about')}</h2><p>{text('aboutText')}</p><p>{text('sources')}</p></section>
+    </Page>
+  )
+}
+
+const Line = ({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: [string, string][] }) => (
+  <label className="line"><span>{label}</span><select value={value} onChange={(event) => onChange(event.target.value)}>{options.map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
+)
+
+export function Install() {
+  const text = useText()
+  return (
+    <Page title={text('install')} back>
+      <ol className="steps">{(['install1', 'install2', 'install3', 'install4', 'install5'] as const).map((key) => <li key={key}>{text(key)}</li>)}</ol>
+      <p className="footnote">{text('installNote')}</p>
+      <p className="footnote">{text('pauseNote')}</p>
+    </Page>
+  )
+}
+
+export function Diagnostics() {
+  const text = useText()
+  const { language } = useLibrary()
+  const lines = useSyncExternalStore(subscribeLog, logLines)
+  const [copied, setCopied] = useState(false)
+  return (
+    <Page title={text('diagnostics')} back>
+      <p className="footnote">{text('diagnosticsHint')}</p>
+      <div className="filters">
+        <button className="pill strong" onClick={() => void navigator.clipboard.writeText(report()).then(() => setCopied(true))}>{text(copied ? 'copied' : 'copy')}</button>
+        <button className="pill" onClick={() => { clearLog(); setCopied(false) }}>{text('clearLog')}</button>
+      </div>
+      <pre className="log">{lines.slice(-150).reverse().map(([when, event, detail]) => `${new Date(when).toLocaleTimeString(language)}  ${event}  ${detail}`).join('\n')}</pre>
+    </Page>
+  )
+}

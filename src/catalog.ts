@@ -178,6 +178,7 @@ export async function details(rows: Row[]): Promise<Station[]> {
  * Sends only the identifier of that station.
  */
 export async function currentAddress(id: string): Promise<string | undefined> {
+  if (id.startsWith('network-')) return undefined
   for (const host of ['de1', 'fi1']) {
     try {
       const response = await fetch(`https://${host}.api.radio-browser.info/json/stations/byuuid/${encodeURIComponent(id)}`, {
@@ -191,3 +192,38 @@ export async function currentAddress(id: string): Promise<string | undefined> {
   }
   return undefined
 }
+
+/** Hosts that insert their own adverts before the station or serve pictures that are not of the station. */
+const FOREIGN_LOGOS = ['facebook.com', 'fbcdn.net', 'fbsbx.com', 'twimg.com', 'gstatic.com', 'google.com', 'googleusercontent.com', 'googleapis.com', 'ui-avatars.com', 'tunein.com', 'mytuner.mobi', 'onlineradiobox.com', 'mzstatic.com', 'yimg.com', 'bing.com', 'bing.net', 'duckduckgo.com', 'instagram.com', 'cdninstagram.com']
+
+interface DirectoryRecord { stationuuid: string; name: string; url_resolved: string; homepage: string; favicon: string; countrycode: string; language: string; tags: string; codec: string; bitrate: number }
+
+export function fromDirectory(record: DirectoryRecord): Station | undefined {
+  const name = record.name.replace(/\s+/g, ' ').trim()
+  // This site is secure, and a secure page can only play secure addresses.
+  if (!name || !record.url_resolved?.startsWith('https://') || /OGG|FLV|H\.264/i.test(record.codec)) return undefined
+  let logo = ''
+  try {
+    const url = new URL(record.favicon)
+    if (url.protocol === 'https:' && !FOREIGN_LOGOS.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`))) logo = url.href
+  } catch { /* without logo */ }
+  return {
+    id: record.stationuuid, name: name.slice(0, 80), url: record.url_resolved, logo, home: /^https?:\/\//.test(record.homepage) ? record.homepage : '',
+    country: /^[A-Z]{2}$/.test(record.countrycode) ? record.countrycode : '', region: '', city: '', language: record.language, tags: record.tags.split(',').filter(Boolean).slice(0, 4),
+    categories: 0, codec: record.codec, bitrate: record.bitrate,
+  }
+}
+
+/** Live search in the public directory, for stations that are not in the checked catalogue. Sends the words typed. */
+export async function searchDirectory(text: string): Promise<Station[]> {
+  const query = new URLSearchParams({ name: text, is_https: 'true', hidebroken: 'true', order: 'clickcount', reverse: 'true', limit: '60' })
+  for (const host of ['de1', 'fi1']) {
+    try {
+      const response = await fetch(`https://${host}.api.radio-browser.info/json/stations/search?${query}`, { signal: AbortSignal.timeout(10_000), referrerPolicy: 'no-referrer', credentials: 'omit' })
+      if (response.ok) return ((await response.json()) as DirectoryRecord[]).flatMap((record) => fromDirectory(record) ?? [])
+    } catch { /* try the other mirror */ }
+  }
+  throw new Error('directory')
+}
+
+export const EUROPE = new Set('AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA VA XK'.split(' '))

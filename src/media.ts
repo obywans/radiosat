@@ -13,7 +13,7 @@ export function connectSystem(player: Player, artwork: (station: Station) => Med
     try { session.type = 'playback' } catch { /* older Safari */ }
     let interrupted = false
     session.addEventListener('statechange', () => {
-      record('audio session', session.state)
+      record('audio session', session.state ?? '')
       if (session.state === 'interrupted') {
         interrupted = true
         player.interrupted()

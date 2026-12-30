@@ -1,0 +1,82 @@
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { lockScreenImages } from './artwork'
+import { currentAddress } from './catalog'
+import { isStandalone, record, watchBackground } from './diagnostics'
+import { translate, type Text } from './i18n'
+import { getLibrary, remember, subscribeLibrary } from './library'
+import { connectSystem } from './media'
+import { watchTitles } from './metadata'
+import { Player } from './player'
+
+/** The audio element is not in the page: no screen change can stop it. */
+export const audio = new Audio()
+export const player = new Player(audio, {
+  log: record,
+  findAddress: currentAddress,
+  // Chrome 161 fills more than 30 s of buffer before it starts a live MP3.
+  connectLimit: /Chrome\//.test(navigator.userAgent) ? 50_000 : 20_000,
+})
+
+export function startServices(): void {
+  player.onStarted = remember
+  const { last } = getLibrary()
+  if (last) player.restore(last)
+  connectSystem(player, (station) => lockScreenImages(station, getLibrary().logos))
+  watchTitles(player, audio)
+  watchBackground(() => player.secondsHeard(), () => player.snapshot().status)
+  record('start', isStandalone() ? 'installed' : 'browser')
+}
+
+export const usePlayer = () => useSyncExternalStore(player.subscribe, player.snapshot)
+export const useLibrary = () => useSyncExternalStore(subscribeLibrary, getLibrary)
+
+export function useText(): (key: Text, value?: string | number) => string {
+  const { language } = useLibrary()
+  return (key, value) => translate(language, key, value)
+}
+
+// ---- Routes in the hash: GitHub Pages cannot answer other addresses
+
+export type Route = [name: string, ...rest: string[]]
+
+export function parseRoute(hash: string): Route {
+  const parts = hash.replace(/^#?\/?/, '').split('/').map((part) => {
+    try { return decodeURIComponent(part) } catch { return part }
+  })
+  return [parts[0] || 'home', ...parts.slice(1)]
+}
+
+export const href = (...parts: string[]): string => `#/${parts.map(encodeURIComponent).join('/')}`
+
+let route = parseRoute(location.hash)
+let depth = 0
+const readRoute = () => route
+const watchRoute = (listener: () => void) => {
+  const change = () => { route = parseRoute(location.hash); depth++; listener() }
+  addEventListener('hashchange', change)
+  return () => removeEventListener('hashchange', change)
+}
+export const useRoute = (): Route => useSyncExternalStore(watchRoute, readRoute)
+
+export function goBack(): void {
+  if (depth > 0) history.back()
+  else location.hash = '#/'
+}
+
+// ---- Loads
+
+export type Loaded<T> = { state: 'loading' } | { state: 'failed'; retry: () => void } | { state: 'ready'; value: T }
+
+export function useLoad<T>(load: () => Promise<T>, keys: unknown[]): Loaded<T> {
+  const [attempt, setAttempt] = useState(0)
+  const [result, setResult] = useState<Loaded<T>>({ state: 'loading' })
+  useEffect(() => {
+    let wanted = true
+    load().then(
+      (value) => wanted && setResult({ state: 'ready', value }),
+      () => wanted && setResult({ state: 'failed', retry: () => { setResult({ state: 'loading' }); setAttempt((count) => count + 1) } }),
+    )
+    return () => { wanted = false }
+  }, [...keys, attempt])
+  return result
+}

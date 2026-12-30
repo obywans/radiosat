@@ -1,0 +1,312 @@
+{
+ "comment": "National and regional networks of Spain. The streams belong to the delivery hosts of each broadcaster and sound in WebKit through https.",
+ "networks": [
+  {
+   "id": "4a629927-b026-4cea-a093-4cf44ec69af5",
+   "name": "Radio Nacional (RNE)",
+   "stream": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
+   "homepage": "https://www.rtve.es/radio/",
+   "categories": [
+    "news"
+   ],
+   "region": ""
+  },
+  {
+   "id": "78b543d6-bdee-444a-a846-c626642c41bb",
+   "name": "Cadena SER",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3",
+   "homepage": "https://cadenaser.com",
+   "categories": [
+    "news",
+    "sports"
+   ],
+   "region": ""
+  },
+  {
+   "id": "00526b4f-47a3-432d-baca-f914c1273f0b",
+   "name": "COPE",
+   "stream": "https://net1-cope-rrcast.flumotion.com/cope/net1-low.mp3",
+   "homepage": "https://www.cope.es",
+   "categories": [
+    "news",
+    "sports"
+   ],
+   "region": ""
+  },
+  {
+   "id": "f689bded-29d7-41f4-866d-55e0e18591db",
+   "name": "Onda Cero",
+   "stream": "https://atres-live.ondacero.es/live/ondacero/bitrate_1.m3u8",
+   "homepage": "https://www.ondacero.es",
+   "categories": [
+    "news",
+    "sports"
+   ],
+   "region": ""
+  },
+  {
+   "id": "82944839-7de9-446e-9521-cf10bffc98f7",
+   "name": "LOS40",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3",
+   "homepage": "https://los40.com",
+   "categories": [
+    "pop",
+    "hits"
+   ],
+   "region": ""
+  },
+  {
+   "id": "960c37c6-0601-11e8-ae97-52543be04c81",
+   "name": "Cadena 100",
+   "stream": "http://cadena100-streamers-mp3.flumotion.com/cope/cadena100.mp3",
+   "homepage": "https://www.cadena100.es",
+   "categories": [
+    "pop"
+   ],
+   "region": ""
+  },
+  {
+   "id": "84c6f3cc-3c66-415d-aff5-050b5f330adc",
+   "name": "Cadena Dial",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3",
+   "homepage": "https://www.cadenadial.com",
+   "categories": [
+    "pop",
+    "latin"
+   ],
+   "region": ""
+  },
+  {
+   "id": null,
+   "name": "Europa FM",
+   "stream": "https://atres-live.europafm.com/live/europafm/bitrate_1.m3u8",
+   "homepage": "https://www.europafm.com",
+   "categories": [
+    "pop",
+    "hits"
+   ],
+   "region": ""
+  },
+  {
+   "id": "ccf61c6d-19d3-436e-8018-1fe54e8c37d9",
+   "name": "Rock FM",
+   "stream": "https://rockfm-cope.flumotion.com/playlist.m3u8",
+   "homepage": "https://www.rockfm.fm",
+   "categories": [
+    "rock",
+    "classic rock"
+   ],
+   "region": ""
+  },
+  {
+   "id": "d7eff005-24cd-43ca-9ba0-6b3fcb0d5d6c",
+   "name": "Kiss FM",
+   "stream": "https://bbkissfm.kissfmradio.cires21.com/bbkissfm.mp3",
+   "homepage": "https://www.kissfm.es",
+   "categories": [
+    "pop",
+    "oldies"
+   ],
+   "region": ""
+  },
+  {
+   "id": "de39fc19-0636-4d05-acbb-2aba2c0d1f7a",
+   "name": "LOS40 Classic",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3",
+   "homepage": "https://los40.com/los40_classic/",
+   "categories": [
+    "oldies",
+    "pop"
+   ],
+   "region": ""
+  },
+  {
+   "id": "d8b6ba19-f431-471e-9598-94f42af0d3ac",
+   "name": "RNE Radio 3",
+   "stream": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r3_main.m3u8",
+   "homepage": "https://www.rtve.es/radio/radio3/",
+   "categories": [
+    "culture",
+    "indie"
+   ],
+   "region": ""
+  },
+  {
+   "id": "6da055c0-389c-40d8-bd16-f90167987c14",
+   "name": "RNE Radio Clásica",
+   "stream": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r2_main.m3u8",
+   "homepage": "https://www.rtve.es/radio/radioclasica/",
+   "categories": [
+    "classical"
+   ],
+   "region": ""
+  },
+  {
+   "id": "822d4dd1-e415-4db9-b1db-3bd497b9dd9f",
+   "name": "RNE Radio 5",
+   "stream": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r5_madrid_main.m3u8",
+   "homepage": "https://www.rtve.es/radio/radio5/",
+   "categories": [
+    "news"
+   ],
+   "region": ""
+  },
+  {
+   "id": null,
+   "name": "Radio Marca",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3",
+   "homepage": "https://www.marca.com/radio.html",
+   "categories": [
+    "sports"
+   ],
+   "region": ""
+  },
+  {
+   "id": "08b873e3-b047-4239-9c21-f97827f87df7",
+   "name": "esRadio",
+   "stream": "https://libertaddigital-radio-live1.flumotion.com/libertaddigital/ld-live1-med.aac",
+   "homepage": "https://esradio.libertaddigital.com",
+   "categories": [
+    "news"
+   ],
+   "region": ""
+  },
+  {
+   "id": "0bfc545c-1927-4402-aee1-b7128d4ea161",
+   "name": "LOS40 Dance",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_DANCE.mp3",
+   "homepage": "https://los40.com/los40_dance/",
+   "categories": [
+    "dance",
+    "electronic"
+   ],
+   "region": ""
+  },
+  {
+   "id": "288c2c9f-2e85-450e-83b7-b7d7b27f62e9",
+   "name": "Hit FM",
+   "stream": "https://hitfm.kissfmradio.cires21.com/hitfm.mp3",
+   "homepage": "https://www.hitfm.es",
+   "categories": [
+    "pop",
+    "hits"
+   ],
+   "region": ""
+  },
+  {
+   "id": "962e0e57-0601-11e8-ae97-52543be04c81",
+   "name": "MegaStarFM",
+   "stream": "http://flucast16-h-cloud.flumotion.com/cope/megastar.mp3",
+   "homepage": "https://www.megastar.fm",
+   "categories": [
+    "pop",
+    "urban"
+   ],
+   "region": ""
+  },
+  {
+   "id": null,
+   "name": "Melodía FM",
+   "stream": "https://atres-live.melodia-fm.com/live/melodiafm/bitrate_1.m3u8",
+   "homepage": "https://www.melodia-fm.com",
+   "categories": [
+    "pop",
+    "oldies"
+   ],
+   "region": ""
+  },
+  {
+   "id": "ed4b6b4c-f0b3-4db2-a023-0a7744878c36",
+   "name": "Radiolé",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOLE.mp3",
+   "homepage": "https://www.radiole.com",
+   "categories": [
+    "flamenco",
+    "copla"
+   ],
+   "region": ""
+  },
+  {
+   "id": "013b6039-7c0b-442e-9617-15c7f068a056",
+   "name": "Canal Sur Radio",
+   "stream": "https://rtva-live-radio.flumotion.com/rtva/csr.mp3",
+   "homepage": "https://www.canalsur.es/radio",
+   "categories": [
+    "news"
+   ],
+   "region": "Andalucía"
+  },
+  {
+   "id": "e5bbc1b0-e694-4eef-917d-09eef16604a1",
+   "name": "Flamenco Radio",
+   "stream": "https://rtva-live-radio.flumotion.com/rtva/flamenco.mp3",
+   "homepage": "https://www.canalsur.es/radio",
+   "categories": [
+    "flamenco"
+   ],
+   "region": "Andalucía"
+  },
+  {
+   "id": "e96116b7-3018-47c4-98fb-178199bf8107",
+   "name": "Catalunya Ràdio",
+   "stream": "https://directes-radio-int.3catdirectes.cat/live-content/catalunya-radio-hls/bitrate_1.m3u8",
+   "homepage": "https://www.3cat.cat/catradio/",
+   "categories": [
+    "news"
+   ],
+   "region": "Cataluña"
+  },
+  {
+   "id": "4c289274-8f55-4e8e-b3e0-cbfff38df83b",
+   "name": "RAC1",
+   "stream": "https://playerservices.streamtheworld.com/api/livestream-redirect/RAC_1.mp3",
+   "homepage": "https://www.rac1.cat",
+   "categories": [
+    "news",
+    "sports"
+   ],
+   "region": "Cataluña"
+  },
+  {
+   "id": "079f3295-f381-4ac2-8e83-d01d76e3c90f",
+   "name": "Radio Euskadi",
+   "stream": "https://multimedia.eitb.eus/live-content/radioeuskadi-hls/master.m3u8",
+   "homepage": "https://www.eitb.eus/es/radio/radio-euskadi/",
+   "categories": [
+    "news"
+   ],
+   "region": "País Vasco"
+  },
+  {
+   "id": "e4770979-0f0d-4893-bbbd-c66676c45aa3",
+   "name": "Radio Galega",
+   "stream": "https://crtvg-radiogalega-hls.flumotion.cloud/playlist.m3u8",
+   "homepage": "https://www.crtvg.gal/rg",
+   "categories": [
+    "news"
+   ],
+   "region": "Galicia"
+  },
+  {
+   "id": "bace484c-0fa7-4e61-b513-eac88623e98c",
+   "name": "RNE Ràdio 4",
+   "stream": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r4_main.m3u8",
+   "homepage": "https://www.rtve.es/radio/radio4/",
+   "categories": [
+    "news"
+   ],
+   "region": "Cataluña"
+  },
+  {
+   "id": null,
+   "name": "Radio Exterior de España",
+   "stream": "https://rtvelivestream.rtve.es/rtvesec/rne/rne_re_main.m3u8",
+   "homepage": "https://www.rtve.es/radio/radio-exterior/",
+   "categories": [
+    "news",
+    "culture"
+   ],
+   "region": ""
+  }
+ ]
+}
