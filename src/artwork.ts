@@ -41,19 +41,21 @@ export function tileImage(station: Station): string {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 512
     const context = canvas.getContext('2d')!
-    const gradient = context.createLinearGradient(0, 0, 512, 512)
     const [from, to] = tile(station.id)
+    const gradient = context.createRadialGradient(256, 0, 0, 256, 60, 560)
     gradient.addColorStop(0, from)
-    gradient.addColorStop(1, to)
+    gradient.addColorStop(0.55, to)
+    gradient.addColorStop(1, '#070b14')
     context.fillStyle = gradient
     context.fillRect(0, 0, 512, 512)
-    context.fillStyle = 'rgb(255 255 255 / 0.25)'
-    for (let mark = 1; mark <= 21; mark++) {
-      const height = mark % 5 === 1 ? 62 : 34
-      context.fillRect(mark * (512 / 22) - 2, 460 - height, 4, height)
+    // The waves of the signal.
+    context.lineWidth = 3
+    for (let wave = 1; wave <= 4; wave++) {
+      context.strokeStyle = `rgb(255 255 255 / ${0.34 - wave * 0.07})`
+      context.beginPath(); context.arc(256, 512, wave * 78, Math.PI, 0); context.stroke()
     }
     context.fillStyle = '#fff'
-    context.font = '800 190px system-ui, sans-serif'
+    context.font = '850 200px Archivo, system-ui, sans-serif'
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     context.fillText(monogram(station.name), 256, 230, 440)

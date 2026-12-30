@@ -1,8 +1,8 @@
-# Ondavera
+# RadioSat
 
 Radio en directo de España y del mundo para el iPhone. Es una app web: se instala desde Safari, sin App Store y sin certificados.
 
-**https://obywans.github.io/ondavera/**
+**https://obywans.github.io/radiosat/**
 
 No tiene anuncios, cuenta, pagos ni rastreo. La publicidad que emite cada emisora forma parte de su programa y la app no la modifica.
 
@@ -12,7 +12,7 @@ No tiene anuncios, cuenta, pagos ni rastreo. La publicidad que emite cada emisor
 2. Toca Compartir. Si no lo ves, toca antes el botón de menú que está junto a la dirección.
 3. Toca «Ver más» y elige «Añadir a pantalla de inicio».
 4. Deja activado «Abrir como app web» y toca «Añadir».
-5. Abre Ondavera desde su icono y añade allí tus favoritas. La app instalada no comparte datos con Safari.
+5. Abre RadioSat desde su icono y añade allí tus favoritas. La app instalada no comparte datos con Safari.
 
 La app no caduca a los 7 días porque no lleva firma. Depende de que esta página siga publicada en GitHub Pages.
 
@@ -60,12 +60,13 @@ npm run build
 
 React y React DOM son las únicas dependencias de la app publicada. Cada cambio en `main` se publica con GitHub Actions.
 
-El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan.
+El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan. `tools/export_globe.py` dibuja la Tierra de noche con las ciudades de GeoNames.
 
 ## Fuentes y derechos
 
 - Emisoras: [Radio Browser](https://www.radio-browser.info), directorio comunitario de dominio público.
-- Lugares: [GeoNames](https://www.geonames.org), CC BY 4.0.
+- Lugares y luces del globo: [GeoNames](https://www.geonames.org), CC BY 4.0.
+- Letra: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1.
 - Código: licencia MIT.
 
 La app enlaza a los servidores de cada emisora. No copia ni retransmite su audio. Los nombres y logotipos pertenecen a sus titulares. Si representas a una emisora y quieres que salga del catálogo, abre un aviso en este repositorio.

@@ -11,6 +11,8 @@ export interface Snapshot {
   queue: Station[]
   status: Status
   title: string
+  /** When this station began to sound. Reconnections do not restart it. */
+  since: number
 }
 
 export interface PlayerOptions {
@@ -40,7 +42,7 @@ export const isActive = (status: Status): boolean => active.has(status)
  */
 export class Player {
   onStarted: ((station: Station) => void) | undefined
-  private state: Snapshot = { station: undefined, queue: [], status: 'idle', title: '' }
+  private state: Snapshot = { station: undefined, queue: [], status: 'idle', title: '', since: 0 }
   private listeners = new Set<() => void>()
   private readonly delays: number[]
   private readonly firstAttempts: number
@@ -107,7 +109,7 @@ export class Player {
     this.exhausted = false
     this.replacement = undefined
     this.wasInterrupted = false
-    this.set({ station, queue: queue.some((one) => one.id === station.id) ? queue : [station], status: 'connecting', title: '' })
+    this.set({ station, queue: queue.some((one) => one.id === station.id) ? queue : [station], status: 'connecting', title: '', since: 0 })
     this.open()
   }
 
@@ -213,7 +215,7 @@ export class Player {
     this.outageStart = 0
     this.lastProgress = Date.now()
     this.log('playing')
-    this.set({ status: 'playing' })
+    this.set({ status: 'playing', since: this.state.since || Date.now() })
     if (!this.hasPlayed) {
       this.hasPlayed = true
       this.onStarted?.(this.state.station!)

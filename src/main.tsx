@@ -49,7 +49,7 @@ function App() {
     else document.documentElement.dataset.theme = appearance
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
       const dark = appearance === 'auto' ? meta.media.includes('dark') : appearance === 'dark'
-      meta.content = dark ? '#07161d' : '#f3f6f6'
+      meta.content = dark ? '#04060a' : '#e6ebed'
     })
   }, [appearance])
   // Each screen returns to where it was.
@@ -67,7 +67,7 @@ function App() {
         <main id="content" tabIndex={-1} key={page[0] === 'country' ? `country/${page[1]}` : key}>{screen(page)}</main>
         <div className="dock">
           <MiniPlayer />
-          <nav aria-label="Ondavera">
+          <nav aria-label="RadioSat">
             {TABS.map(([name, icon, also]) => (
               <a key={name} href={href(name)} aria-current={page[0] === name ? 'page' : also.includes(page[0]) ? 'true' : undefined}><Icon name={icon} /><span>{text(name as Text)}</span></a>
             ))}

@@ -65,6 +65,9 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`has no accessibility faults in ${scheme}`, async ({ page }) => {
     test.setTimeout(120_000)
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+    await page.goto('#/settings')
+    await page.getByLabel('Aspecto').selectOption(scheme)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
     for (const screen of SCREENS) {
       await page.goto(`#/${screen}`)
       await expect(page.locator('.skeleton')).toHaveCount(0)
@@ -106,7 +109,7 @@ test('opens without network after the first visit', async ({ page, context, brow
 
 test('has a manifest that can be installed', async ({ request }) => {
   const manifest = await (await request.get('manifest.webmanifest')).json()
-  expect(manifest).toMatchObject({ id: '/ondavera/', display: 'standalone', start_url: './', scope: './' })
+  expect(manifest).toMatchObject({ id: '/radiosat/', display: 'standalone', start_url: './', scope: './' })
   for (const icon of manifest.icons) {
     const body = await (await request.get(icon.src)).body()
     expect(`${body.readUInt32BE(16)}x${body.readUInt32BE(20)}`).toBe(icon.sizes)

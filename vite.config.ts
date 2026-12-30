@@ -5,12 +5,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 /** Path of the project site on GitHub Pages. */
-const base = process.env.BASE_PATH ?? '/ondavera/'
+const base = process.env.BASE_PATH ?? '/radiosat/'
 
 /** Writes sw.js with the exact list of files of this build. */
 function serviceWorker(): Plugin {
   return {
-    name: 'ondavera-service-worker',
+    name: 'radiosat-service-worker',
     apply: 'build',
     closeBundle() {
       const dist = join(import.meta.dirname, 'dist')

@@ -2,7 +2,7 @@
 
 Última revisión: 30 de diciembre de 2026.
 
-Ondavera no tiene cuenta, publicidad, estadísticas, cookies propias ni rastreo. El autor no recibe ningún dato de quien la usa.
+RadioSat no tiene cuenta, publicidad, estadísticas, cookies propias ni rastreo. El autor no recibe ningún dato de quien la usa.
 
 ## Lo que se guarda en tu dispositivo
 
@@ -22,4 +22,4 @@ La app no envía la página de procedencia a ninguno de ellos.
 
 ## Contacto
 
-Abre un aviso en https://github.com/obywans/ondavera/issues. Es público: no escribas datos personales.
+Abre un aviso en https://github.com/obywans/radiosat/issues. Es público: no escribas datos personales.

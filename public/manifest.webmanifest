@@ -1,14 +1,14 @@
 {
-  "id": "/ondavera/",
-  "name": "Ondavera",
-  "short_name": "Ondavera",
+  "id": "/radiosat/",
+  "name": "RadioSat",
+  "short_name": "RadioSat",
   "description": "Radio en directo de España y del mundo. Sin anuncios, sin cuenta y sin pagos.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07161d",
-  "theme_color": "#07161d",
+  "background_color": "#04060a",
+  "theme_color": "#04060a",
   "categories": [
     "music",
     "news"

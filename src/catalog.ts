@@ -139,7 +139,7 @@ export function search(rows: Row[], query: Query, preferred: string): Row[] {
 const root = import.meta.env.BASE_URL
 const memory = new Map<string, Promise<unknown>>()
 
-function load<T>(path: string): Promise<T> {
+export function load<T>(path: string): Promise<T> {
   let file = memory.get(path) as Promise<T> | undefined
   if (!file) {
     file = fetch(`${root}data/${path}`).then((response) => {

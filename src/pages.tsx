@@ -1,13 +1,16 @@
-import { useDeferredValue, useMemo, useState, useSyncExternalStore } from 'react'
-import { href, player, useLibrary, usePlayer, useText } from './app'
+import { Globe, HORIZON, WHOLE, signalOf, useWorld } from './GlobeCanvas'
+import { coordinates, locate, nearestCountry } from './globe'
+import { useCallback, useDeferredValue, useMemo, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { href, player, useLibrary, useLoad, usePlayer, useText } from './app'
 import { tile } from './artwork'
 import { EUROPE, countryName, details, flag, fold, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
 import { categoryNames } from './i18n'
 import { Icon } from './icons'
 import { clearRecents, moveFavourite, update } from './library'
-import { Artwork, Empty, Page, Ready, RowList, Select, Shelf, StationList, StationRow } from './parts'
-import type { Appearance, Language, Station } from './types'
+import { isActive } from './player'
+import { Empty, Page, Ready, RowList, Select, Shelf, StationList, Star, StationRow } from './parts'
+import type { Appearance, Language } from './types'
 
 const rowsOf = async (): Promise<Row[]> => (await loadIndex()).rows
 const sorted = (codes: string[], language: Language) => codes.map((code): [string, string] => [code, countryName(code, language)]).sort((a, b) => a[1].localeCompare(b[1], language))
@@ -17,15 +20,14 @@ const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent)
 
 export function Home() {
   const text = useText()
-  const { favourites, recents, last, country, region, language } = useLibrary()
-  const { status } = usePlayer()
+  const { favourites, recents, country, region, language } = useLibrary()
   return (
-    <Page title="Ondavera" action={<a className="icon-button" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>}>
+    <>
+      <Stage />
       {isIPhone && !isStandalone() && (
         <a className="notice" href={href('install')}><Icon name="share" size={28} /><span><strong>{text('installShort')}</strong><small>{text('installHint')}</small></span><Icon name="forward" size={16} /></a>
       )}
-      {last && (status === 'idle' || status === 'paused') && <Resume station={last} />}
-      <Shelf title={text('favourites')} stations={favourites.slice(0, 20)} more={href('favourites')} />
+      <Shelf title={text('favourites')} stations={favourites.slice(0, 20)} more={href('favourites')} wide />
       <Ready load={loadHome} keys={[]}>
         {(home) => (
           <>
@@ -42,19 +44,62 @@ export function Home() {
           </>
         )}
       </Ready>
-    </Page>
+    </>
   )
 }
 
-function Resume({ station }: { station: Station }) {
+/** The size of a title depends on its longest word, so that it fills the screen without breaking. */
+export function titleSize(name: string): { fontSize: string } {
+  const longest = Math.max(7, ...name.split(/\s+/).map((word) => word.length))
+  return { fontSize: `min(${(100 / longest).toFixed(1)}vw, ${name.length > 28 ? 2 : name.length > 16 ? 2.7 : 3.5}rem)` }
+}
+
+/** Opening shot: the night side of the Earth, over the place of the station. */
+function Stage() {
   const text = useText()
-  const [from, to] = tile(station.id)
+  const { language } = useLibrary()
+  const { station, status } = usePlayer()
+  const world = useWorld()
+  const home = useLoad(loadHome, [])
+  const stage = useRef<HTMLElement>(null)
+  // Its controls replace the small player while they are on screen.
+  useEffect(() => {
+    const root = document.documentElement
+    const observer = new IntersectionObserver(([entry]) => root.toggleAttribute('data-stage', !!entry?.isIntersecting), { rootMargin: '-45% 0px 0px' })
+    observer.observe(stage.current!)
+    return () => { observer.disconnect(); root.removeAttribute('data-stage') }
+  }, [])
+  useEffect(() => { document.title = 'RadioSat' }, [])
+  const point = world && station && locate(station, world)
+  const active = isActive(status)
+  const place = station && [station.city || station.region, countryName(station.country, language)].filter(Boolean).join(', ')
   return (
-    <button className="resume" style={{ background: `linear-gradient(120deg, ${from}, ${to})` }} onClick={() => player.play(station)}>
-      <Artwork station={station} />
-      <span><small>{text('keepListening')}</small><strong>{station.name}</strong></span>
-      <Icon name="play" size={28} />
-    </button>
+    <section className="stage" ref={stage}>
+      <Globe world={world} shot={HORIZON} station={station} signal={signalOf(status)} />
+      <header className="stage-bar">
+        <h1>RadioSat</h1>
+        <a className="icon-button glass" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>
+      </header>
+      <div className="stage-title">
+        {station ? (
+          <>
+            <p className={`eyebrow ${status === 'playing' ? 'on' : ''}`}>{text(status === 'playing' ? 'liveFrom' : active ? 'tuning' : 'lastSignal')} {place}</p>
+            <h2 style={titleSize(station.name)}>{station.name}</h2>
+            {point && <p className="telemetry">{coordinates(point, language)}</p>}
+            <div className="stage-actions">
+              <button className="play" onClick={() => player.toggle()} aria-label={text(active ? 'pause' : 'play')}><Icon name={active ? 'pause' : 'play'} size={32} /></button>
+              <a className="pill glass" href={href('player')}>{text('player')}</a>
+              <Star station={station} />
+            </div>
+          </>
+        ) : (
+          <>
+            {home.state === 'ready' && <h2 className="tagline">{text('tagline', home.value.count.toLocaleString(language))}</h2>}
+            <div className="stage-actions"><a className="pill strong" href={href('explore')}>{text('exploreWorld')}</a></div>
+          </>
+        )}
+      </div>
+    </section>
   )
 }
 
@@ -75,7 +120,7 @@ function CategoryGrid({ limit }: { limit?: number }) {
     <ul className="categories">
       {categoryNames(language).slice(0, limit).map((name, index) => {
         const [from, to] = tile(`category-${index * 7}`)
-        return <li key={name}><a href={href('category', String(index))} style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}>{name}</a></li>
+        return <li key={name}><a href={href('category', String(index))} style={{ '--from': from, '--to': to } as CSSProperties}>{name}</a></li>
       })}
     </ul>
   )
@@ -88,11 +133,36 @@ export function Explore() {
   const { language, country } = useLibrary()
   return (
     <Page title={text('explore')}>
+      <Ready load={rowsOf} keys={[]}>{(rows) => <Atlas rows={rows} />}</Ready>
       <section className="block"><header><h2>{text('countries')}</h2><a href={href('countries')}>{text('seeAll')}</a></header>
         <Ready load={rowsOf} keys={[]}>{(rows) => <CountryLinks codes={[...new Set([country, 'ES', ...topCountries(rows)])].slice(0, 8)} rows={rows} language={language} />}</Ready>
       </section>
       <section className="block"><header><h2>{text('categories')}</h2></header><CategoryGrid /></section>
     </Page>
+  )
+}
+
+/** A globe that turns with the finger. Touching a place chooses its country. */
+function Atlas({ rows }: { rows: Row[] }) {
+  const text = useText()
+  const { language, country } = useLibrary()
+  const world = useWorld()
+  const [code, setCode] = useState(country)
+  const counts = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const row of rows) map.set(row.country, (map.get(row.country) ?? 0) + 1)
+    return map
+  }, [rows])
+  const choose = useCallback((point: [number, number]) => { if (world) setCode(nearestCountry(point, world)) }, [world])
+  return (
+    <section className="atlas">
+      <Globe world={world} shot={WHOLE} focus={world?.countries[code]} signal="live" onPlace={choose} />
+      <a href={href('country', code)}>
+        <span role="status"><strong>{countryName(code, language)}</strong><small>{text('results', (counts.get(code) ?? 0).toLocaleString(language))}</small></span>
+        <span className="pill strong">{text('listenHere')}</span>
+      </a>
+      <p className="footnote">{text('turnGlobe')}</p>
+    </section>
   )
 }
 
@@ -327,8 +397,8 @@ export function Settings() {
       <section className="settings">
         <a className="line" href={href('install')}><span>{text('install')}</span><Icon name="forward" size={14} /></a>
         <a className="line" href={href('diagnostics')}><span>{text('diagnostics')}</span><Icon name="forward" size={14} /></a>
-        <a className="line" href="https://github.com/obywans/ondavera/blob/main/PRIVACY.md" target="_blank" rel="noreferrer"><span>{text('privacy')}</span><Icon name="forward" size={14} /></a>
-        <a className="line" href="https://github.com/obywans/ondavera" target="_blank" rel="noreferrer"><span>{text('code')}</span><Icon name="forward" size={14} /></a>
+        <a className="line" href="https://github.com/obywans/radiosat/blob/main/PRIVACY.md" target="_blank" rel="noreferrer"><span>{text('privacy')}</span><Icon name="forward" size={14} /></a>
+        <a className="line" href="https://github.com/obywans/radiosat" target="_blank" rel="noreferrer"><span>{text('code')}</span><Icon name="forward" size={14} /></a>
       </section>
       <section className="prose"><h2>{text('about')}</h2><p>{text('aboutText')}</p><p>{text('sources')}</p></section>
     </Page>

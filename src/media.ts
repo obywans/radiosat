@@ -47,7 +47,7 @@ export function connectSystem(player: Player, artwork: (station: Station) => Med
     if (key !== shown) {
       shown = key
       const place = [station.city, station.region].filter(Boolean)[0] ?? ''
-      media.metadata = new MediaMetadata({ title: title || station.name, artist: title ? station.name : place, album: 'Ondavera', artwork: artwork(station) })
+      media.metadata = new MediaMetadata({ title: title || station.name, artist: title ? station.name : place, album: 'RadioSat', artwork: artwork(station) })
     }
     media.playbackState = status === 'paused' || status === 'blocked' || status === 'failed' ? 'paused' : 'playing'
     if (skippable !== player.canSkip) {

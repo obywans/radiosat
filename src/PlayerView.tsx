@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { audio, goBack, href, player, usePlayer, useText } from './app'
+import { audio, goBack, href, player, useLibrary, usePlayer, useText } from './app'
+import { countryName } from './catalog'
+import { Globe, ORBIT, signalOf, useWorld } from './GlobeCanvas'
+import { coordinates, locate } from './globe'
 import { Icon } from './icons'
-import { Artwork, Bars, Star, usePlace } from './parts'
+import { titleSize } from './pages'
+import { Artwork, Bars, Star } from './parts'
 import { isActive } from './player'
 
 interface AirPlayAudio extends HTMLAudioElement { webkitShowPlaybackTargetPicker?: () => void }
@@ -40,10 +44,22 @@ export function MiniPlayer() {
   )
 }
 
+/** Time since the station began to sound: 00:12:34 */
+function Clock({ since }: { since: number }) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const seconds = Math.max(0, Math.floor((now - since) / 1000))
+  return <>{[seconds / 3600, (seconds / 60) % 60, seconds % 60].map((part) => String(Math.floor(part)).padStart(2, '0')).join(':')}</>
+}
+
 export function FullPlayer() {
   const text = useText()
-  const place = usePlace()
-  const { station, status, title, queue } = usePlayer()
+  const { language } = useLibrary()
+  const { station, status, title, queue, since } = usePlayer()
+  const world = useWorld()
   const airplay = useAirPlay()
   const [volume, setVolume] = useState(audio.volume)
   const close = useRef<HTMLButtonElement>(null)
@@ -56,21 +72,28 @@ export function FullPlayer() {
   useEffect(() => { if (!station) location.replace('#/') }, [station])
   if (!station) return null
   const active = isActive(status)
-  const quality = [station.codec, station.bitrate ? `${station.bitrate} kbps` : ''].filter(Boolean).join(' · ')
+  const point = world && locate(station, world)
+  const quality = [station.codec, station.bitrate ? `${station.bitrate} kbps` : ''].filter(Boolean).join(' ')
+  const place = [station.city, station.region === station.city ? '' : station.region, countryName(station.country, language)].filter(Boolean).join(', ')
   return (
     <div className="player" role="dialog" aria-modal="true" aria-label={text('player')}>
+      <Globe world={world} shot={ORBIT} station={station} signal={signalOf(status)} />
       <header>
-        <button ref={close} className="icon-button" onClick={goBack} aria-label={text('close')}><Icon name="down" /></button>
+        <button ref={close} className="icon-button glass" onClick={goBack} aria-label={text('close')}><Icon name="down" /></button>
         <Star station={station} />
       </header>
       <div className="player-body">
-        <Artwork station={station} size="large" />
         <div className="player-text">
-          <h1>{station.name}</h1>
-          <p>{place(station)}</p>
-          <p className={`status ${status}`} role="status">{status === 'playing' && <Bars />}{text(status)}</p>
+          <div className="player-id"><Artwork station={station} /><p>{place}</p></div>
+          <h1 key={station.id} style={titleSize(station.name)}>{station.name}</h1>
           <p className="song" aria-live="polite">{title}</p>
+          <p className={`status ${status}`} role="status">{status === 'playing' && <Bars />}{text(status)}</p>
         </div>
+        <dl className="telemetry">
+          {since > 0 && active && <div><dt>{text('onAir')}</dt><dd><Clock since={since} /></dd></div>}
+          {point && <div><dt className="visually-hidden">GPS</dt><dd>{coordinates(point, language)}</dd></div>}
+          {quality && <div><dt className="visually-hidden">Audio</dt><dd>{quality}</dd></div>}
+        </dl>
         <div className="controls">
           <button className="icon-button" disabled={queue.length < 2} onClick={() => player.skip(-1)} aria-label={text('previous')}><Icon name="previous" size={36} /></button>
           <button className="play" onClick={() => player.toggle()} aria-label={text(active ? 'pause' : 'play')}><Icon name={active ? 'pause' : 'play'} size={44} /></button>
@@ -82,11 +105,11 @@ export function FullPlayer() {
           </label>
         )}
         <footer>
-          {airplay && <button className="pill" onClick={() => (audio as AirPlayAudio).webkitShowPlaybackTargetPicker?.()}><Icon name="airplay" size={18} />{text('airplay')}</button>}
-          {station.home && <a className="pill" href={station.home} target="_blank" rel="noreferrer">{text('website')}</a>}
-          {quality && <small>{quality}</small>}
+          {airplay && <button className="pill glass" onClick={() => (audio as AirPlayAudio).webkitShowPlaybackTargetPicker?.()}><Icon name="airplay" size={18} />{text('airplay')}</button>}
+          {station.home && <a className="pill glass" href={station.home} target="_blank" rel="noreferrer">{text('website')}</a>}
         </footer>
       </div>
+      <span className="bar top" aria-hidden="true" /><span className="bar bottom" aria-hidden="true" />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { goBack, player, useLibrary, useLoad, usePlayer, useText, type Loaded } from './app'
 import { brokenLogos, monogram, tile } from './artwork'
 import { countryName, details, flag, type Row } from './catalog'
@@ -15,7 +15,7 @@ export function Artwork({ station, size }: { station: Station; size?: 'small' | 
   // A favicon of 16 or 32 points looks worse than the initials.
   const discard = () => { brokenLogos.add(station.logo); setBroken(station.logo) }
   return (
-    <span className={`artwork ${size ?? ''}`} style={{ background: `linear-gradient(135deg, ${from}, ${to})` }} aria-hidden="true">
+    <span className={`artwork ${size ?? ''} ${usable ? 'has-logo' : ''}`} style={{ '--from': from, '--to': to } as CSSProperties} aria-hidden="true">
       <span className="monogram">{monogram(station.name)}</span>
       {usable && (
         <img src={station.logo} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={discard}
@@ -100,21 +100,21 @@ export function RowList({ rows }: { rows: Row[] }) {
   return <><StationList stations={shown.stations} /><div ref={end} /></>
 }
 
-export function Shelf({ title, stations, more }: { title: string; stations: Station[]; more?: string }) {
+export function Shelf({ title, stations, more, wide }: { title: string; stations: Station[]; more?: string; wide?: boolean }) {
   const text = useText()
   const { station: current, status } = usePlayer()
   if (!stations.length) return null
   return (
-    <section className="shelf">
+    <section className={`shelf ${wide ? 'wide' : ''}`}>
       <header><h2>{title}</h2>{more && <a href={more} aria-label={`${text('seeAll')}: ${title}`}>{text('seeAll')}</a>}</header>
       <ul>
         {stations.map((station) => {
           const active = current?.id === station.id && isActive(status)
           return (
             <li key={station.id}>
-              <button onClick={() => (active ? player.pause() : player.play(station, stations))} aria-label={`${active ? text('pause') : text('play')}: ${station.name}`}>
+              <button className={`poster ${active ? 'on' : ''}`} onClick={() => (active ? player.pause() : player.play(station, stations))} aria-label={`${active ? text('pause') : text('play')}: ${station.name}`}>
                 <Artwork station={station} size="large" />
-                <span className="shelf-name">{active && <Bars />}{station.name}</span>
+                <span className="poster-name">{active && <Bars />}{station.name}</span>
               </button>
             </li>
           )
@@ -126,7 +126,7 @@ export function Shelf({ title, stations, more }: { title: string; stations: Stat
 
 export function Page({ title, back, action, children }: { title: string; back?: boolean; action?: ReactNode; children: ReactNode }) {
   const text = useText()
-  useEffect(() => { document.title = title === 'Ondavera' ? title : `${title} · Ondavera` }, [title])
+  useEffect(() => { document.title = title === 'RadioSat' ? title : `${title} · RadioSat` }, [title])
   return (
     <>
       <header className="page-header">

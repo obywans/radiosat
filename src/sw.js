@@ -2,8 +2,8 @@
 const VERSION = '__VERSION__'
 const FILES = __FILES__
 // github.io is shared with other projects of the same owner, so every cache carries the name of this one.
-const SHELL = 'ondavera-shell-' + VERSION
-const DATA = 'ondavera-data-v1'
+const SHELL = 'radiosat-shell-' + VERSION
+const DATA = 'radiosat-data-v1'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -16,7 +16,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((name) => name.startsWith('ondavera-') && name !== SHELL && name !== DATA).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(names.filter((name) => name.startsWith('radiosat-') && name !== SHELL && name !== DATA).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   )
 })

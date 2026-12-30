@@ -10,16 +10,18 @@ export interface Library {
   language: Language
   appearance: Appearance
   logos: boolean
+  /** Version of the design. The second one was made for the dark appearance. */
+  look: 2
 }
 
 // github.io is shared with other projects of the same owner: the prefix keeps them apart.
-const KEY = 'ondavera.library'
+const KEY = 'radiosat.library'
 const RECENTS = 50
 
 const browserLanguage = (): Language => (navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en')
 
 const initial = (): Library => ({
-  favourites: [], recents: [], last: undefined, country: 'ES', region: '', language: browserLanguage(), appearance: 'auto', logos: true,
+  favourites: [], recents: [], last: undefined, country: 'ES', region: '', language: browserLanguage(), appearance: 'dark', logos: true, look: 2,
 })
 
 const isStation = (value: unknown): value is Station => {
@@ -44,8 +46,9 @@ export function parse(text: string | null): Library {
     country: typeof saved.country === 'string' && /^[A-Z]{2}$/.test(saved.country) ? saved.country : base.country,
     region: typeof saved.region === 'string' ? saved.region : '',
     language: saved.language === 'es' || saved.language === 'en' ? saved.language : base.language,
-    appearance: saved.appearance === 'light' || saved.appearance === 'dark' ? saved.appearance : 'auto',
+    appearance: saved.look === 2 && (saved.appearance === 'light' || saved.appearance === 'auto') ? saved.appearance : 'dark',
     logos: saved.logos !== false,
+    look: 2,
   }
 }
 
@@ -53,7 +56,8 @@ let library: Library = parse(read())
 const listeners = new Set<() => void>()
 
 function read(): string | null {
-  try { return localStorage.getItem(KEY) } catch { return null }
+  // The app had another name until 2026-12-30.
+  try { return localStorage.getItem(KEY) ?? localStorage.getItem('ondavera.library') } catch { return null }
 }
 
 export const getLibrary = (): Library => library

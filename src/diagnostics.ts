@@ -2,7 +2,7 @@
  * Local log of what the audio does. It never leaves the device unless the listener copies it.
  * It exists because background playback on iOS can only be proved on a real iPhone.
  */
-const KEY = 'ondavera.log'
+const KEY = 'radiosat.log'
 const LIMIT = 400
 
 type Line = [time: number, event: string, detail: string]
@@ -43,7 +43,7 @@ export const isStandalone = (): boolean =>
 export function report(): string {
   const time = (value: number) => new Date(value).toLocaleTimeString('es-ES', { hour12: false })
   return [
-    `Ondavera · ${new Date().toLocaleString('es-ES')}`,
+    `RadioSat · ${new Date().toLocaleString('es-ES')}`,
     `${isStandalone() ? 'instalada' : 'en Safari'} · ${navigator.userAgent}`,
     ...lines.map(([when, event, detail]) => `${time(when)} ${event}${detail ? ` · ${detail}` : ''}`),
   ].join('\n')
