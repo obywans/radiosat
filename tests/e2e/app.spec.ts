@@ -16,6 +16,15 @@ test('starts with the national networks and loads code only from its own site', 
   expect((await page.context().cookies()).length).toBe(0)
 })
 
+test('uses the wide letter in every title', async ({ page }) => {
+  for (const screen of ['', 'explore', 'search']) {
+    await page.goto(`#/${screen}`)
+    await expect(page.getByRole('heading', { level: 2 }).or(page.getByRole('heading', { level: 1 })).first()).toBeVisible()
+    const titles = await page.locator('h1, h2, .categories a').evaluateAll((all) => all.map((one) => `${getComputedStyle(one).fontFamily.split(',')[0]} ${parseFloat(getComputedStyle(one).fontStretch) > 100}`))
+    expect(new Set(titles)).toEqual(new Set(['Archivo true']))
+  }
+})
+
 test('searches by name, city, language and genre', async ({ page }) => {
   await page.goto('#/search')
   const field = page.getByRole('searchbox')
