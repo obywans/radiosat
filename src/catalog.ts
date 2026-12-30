@@ -1,0 +1,193 @@
+import type { Station } from './types'
+
+/**
+ * The catalogue is a set of static files made by tools/export_catalog.py:
+ *  - data/home.json    networks and popular stations for the first screen
+ *  - data/index.json   one light row per station, for searching and filtering
+ *  - data/c/XX-n.json  full records, in pages of the size stated by the index
+ */
+export type Packed = [
+  id: string, name: string, url: string, logo: string, home: string, region: string, city: string,
+  language: string, tags: string, categories: number, codec: string, bitrate: number,
+]
+
+export interface HomeData {
+  built: string
+  count: number
+  networks: Station[]
+  europe: Station[]
+  world: Station[]
+}
+
+interface IndexFile {
+  pageSize: number
+  places: string[]
+  languages: string[]
+  /** country → rows [name, region, city, language, tags, categories, popularity], most popular first */
+  countries: Record<string, [string, number, number, number, string, number, number][]>
+}
+
+/** Light row with the texts ready for comparison. */
+export interface Row {
+  country: string
+  position: number
+  region: string
+  city: string
+  language: string
+  categories: number
+  popularity: number
+  /** Words of the name, padded with spaces: " cadena ser " */
+  name: string
+  /** Name, place, language and tags. */
+  text: string
+}
+
+export interface Query {
+  text?: string
+  country?: string
+  region?: string
+  language?: string
+  category?: number
+}
+
+export const unpack = (country: string, packed: Packed): Station => ({
+  id: packed[0], name: packed[1], url: packed[2], logo: packed[3], home: packed[4], country, region: packed[5], city: packed[6],
+  language: packed[7], tags: packed[8] ? packed[8].split(',') : [], categories: packed[9], codec: packed[10], bitrate: packed[11],
+})
+
+/** Lower case, without accents, and only letters and digits separated by single spaces. */
+export const fold = (text: string): string =>
+  text.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/** "LOS40" also answers to "los 40", and "Rock FM" to "rockfm". */
+export function nameWords(name: string): string {
+  const plain = fold(name)
+  const split = fold(name.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/(\p{L})(\p{N})/gu, '$1 $2').replace(/(\p{N})(\p{L})/gu, '$1 $2'))
+  const words = plain.split(' ')
+  const pairs = words.slice(1).map((word, index) => words[index]! + word)
+  return ` ${[...new Set([plain, split, ...pairs])].join(' ')} `
+}
+
+/** Directory languages are in English. These are the Spanish names listeners type. */
+const LANGUAGE_ALIASES: Record<string, string> = {
+  spanish: 'espanol castellano', catalan: 'catala', basque: 'euskera vasco', galician: 'gallego galego', english: 'ingles', french: 'frances',
+  german: 'aleman', italian: 'italiano', portuguese: 'portugues', 'brazilian portuguese': 'portugues brasileno', dutch: 'holandes neerlandes',
+  romanian: 'rumano', russian: 'ruso', ukrainian: 'ucraniano', polish: 'polaco', arabic: 'arabe', chinese: 'chino', mandarin: 'chino mandarin',
+  japanese: 'japones', korean: 'coreano', greek: 'griego', turkish: 'turco', swedish: 'sueco', norwegian: 'noruego', danish: 'danes',
+  finnish: 'fines finlandes', hungarian: 'hungaro', czech: 'checo', bulgarian: 'bulgaro', croatian: 'croata', serbian: 'serbio', hindi: 'hindi',
+  swahili: 'suajili', hebrew: 'hebreo', persian: 'persa',
+}
+
+export function countryName(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'region' }).of(code) ?? code
+  } catch {
+    return code
+  }
+}
+
+export const flag = (code: string): string =>
+  /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((letter) => 127397 + letter.charCodeAt(0))) : '🌐'
+
+export function rowsFrom(file: IndexFile): Row[] {
+  const rows: Row[] = []
+  for (const [country, list] of Object.entries(file.countries)) {
+    list.forEach(([name, region, city, language, tags, categories, popularity], position) => {
+      const place = [file.places[region]!, file.places[city]!]
+      const spoken = file.languages[language]!
+      const aliases = spoken.split(',').map((one) => LANGUAGE_ALIASES[one] ?? '').join(' ')
+      const words = nameWords(name)
+      rows.push({
+        country, position, region: place[0]!, city: place[1]!, language: spoken, categories, popularity,
+        name: words, text: `${words}${fold([...place, spoken, aliases, tags].join(' '))} `,
+      })
+    })
+  }
+  return rows.sort((a, b) => b.popularity - a.popularity)
+}
+
+/**
+ * Every typed word must begin a word of the name, place, language, genre or country.
+ * Matches in the name go first, then the preferred country, then the most used.
+ */
+export function search(rows: Row[], query: Query, preferred: string): Row[] {
+  const words = fold(query.text ?? '').split(' ').filter(Boolean).slice(0, 8)
+  const countries = new Map<string, string>()
+  const countryText = (code: string): string => {
+    let text = countries.get(code)
+    if (text === undefined) {
+      text = ` ${fold(`${countryName(code, 'es')} ${countryName(code, 'en')}`)} `
+      countries.set(code, text)
+    }
+    return text
+  }
+  const ranked: [Row[], Row[], Row[], Row[]] = [[], [], [], []]
+  for (const row of rows) {
+    if (query.country && row.country !== query.country) continue
+    if (query.region !== undefined && row.region !== query.region) continue
+    if (query.category !== undefined && !(row.categories & (1 << query.category))) continue
+    if (query.language && !row.language.split(',').includes(query.language)) continue
+    if (!words.every((word) => row.text.includes(` ${word}`) || countryText(row.country).includes(` ${word}`))) continue
+    const inName = words.every((word) => row.name.includes(` ${word}`))
+    ranked[(inName ? 0 : 2) + (row.country === preferred ? 0 : 1) as 0 | 1 | 2 | 3].push(row)
+  }
+  return ranked.flat()
+}
+
+// ---- Files
+
+const root = import.meta.env.BASE_URL
+const memory = new Map<string, Promise<unknown>>()
+
+function load<T>(path: string): Promise<T> {
+  let file = memory.get(path) as Promise<T> | undefined
+  if (!file) {
+    file = fetch(`${root}data/${path}`).then((response) => {
+      if (!response.ok) throw new Error(`${path}: ${response.status}`)
+      return response.json() as Promise<T>
+    })
+    file.catch(() => memory.delete(path))
+    memory.set(path, file)
+  }
+  return file
+}
+
+export const loadHome = (): Promise<HomeData> => load<HomeData>('home.json')
+
+let index: Promise<{ rows: Row[]; pageSize: number }> | undefined
+export function loadIndex(): Promise<{ rows: Row[]; pageSize: number }> {
+  index ??= load<IndexFile>('index.json').then((file) => {
+    memory.delete('index.json')
+    return { rows: rowsFrom(file), pageSize: file.pageSize }
+  })
+  index.catch(() => (index = undefined))
+  return index
+}
+
+/** Full records of some rows, in the same order. */
+export async function details(rows: Row[]): Promise<Station[]> {
+  const { pageSize } = await loadIndex()
+  return Promise.all(rows.map(async (row) => {
+    const page = await load<Packed[]>(`c/${row.country}-${Math.floor(row.position / pageSize)}.json`)
+    return unpack(row.country, page[row.position % pageSize]!)
+  }))
+}
+
+/**
+ * Asks the public directory for the current address of a station that fails.
+ * Sends only the identifier of that station.
+ */
+export async function currentAddress(id: string): Promise<string | undefined> {
+  for (const host of ['de1', 'fi1']) {
+    try {
+      const response = await fetch(`https://${host}.api.radio-browser.info/json/stations/byuuid/${encodeURIComponent(id)}`, {
+        signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer', credentials: 'omit',
+      })
+      if (!response.ok) continue
+      const [station] = (await response.json()) as { url_resolved?: string }[]
+      const url = station?.url_resolved?.replace(/^http:/, 'https:')
+      return url?.startsWith('https://') ? url : undefined
+    } catch { /* try the other mirror */ }
+  }
+  return undefined
+}

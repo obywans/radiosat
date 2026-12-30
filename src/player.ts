@@ -1,0 +1,280 @@
+import type { Station } from './types'
+
+export type Status =
+  | 'idle' | 'connecting' | 'playing' | 'reconnecting' | 'offline' | 'paused'
+  /** iOS asks for a touch before it lets the page sound again. */
+  | 'blocked'
+  | 'failed'
+
+export interface Snapshot {
+  station: Station | undefined
+  queue: Station[]
+  status: Status
+  title: string
+}
+
+export interface PlayerOptions {
+  /** Waits in milliseconds before each attempt after the first, which is immediate. */
+  delays?: number[]
+  /** Attempts for a station that has not sounded yet. */
+  firstAttempts?: number
+  /** How long to insist with a station that was sounding. */
+  outageLimit?: number
+  /** Time without progress that counts as a cut. */
+  stallLimit?: number
+  tick?: number
+  /** Finds the new address of a station that does not answer. */
+  findAddress?: (id: string) => Promise<string | undefined>
+  isOnline?: () => boolean
+  log?: (event: string, detail?: string) => void
+}
+
+const active = new Set<Status>(['connecting', 'playing', 'reconnecting', 'offline'])
+export const isActive = (status: Status): boolean => active.has(status)
+
+/**
+ * One audio element for the whole life of the app. iOS gives the permission to sound to an element,
+ * so creating another one for each station would lose it in the background.
+ */
+export class Player {
+  onStarted: ((station: Station) => void) | undefined
+  private state: Snapshot = { station: undefined, queue: [], status: 'idle', title: '' }
+  private listeners = new Set<() => void>()
+  private readonly delays: number[]
+  private readonly firstAttempts: number
+  private readonly outageLimit: number
+  private readonly stallLimit: number
+  private readonly findAddress: ((id: string) => Promise<string | undefined>) | undefined
+  private readonly isOnline: () => boolean
+  private readonly log: (event: string, detail?: string) => void
+
+  private attempt = 0
+  private hasPlayed = false
+  private outageStart = 0
+  private askedDirectory = false
+  private replacement: string | undefined
+  private retry: ReturnType<typeof setTimeout> | undefined
+  private generation = 0
+  private lastPosition = 0
+  private lastProgress = 0
+  private heard = 0
+  private wasInterrupted = false
+
+  constructor(private readonly audio: HTMLAudioElement, options: PlayerOptions = {}) {
+    this.delays = options.delays ?? [0, 1000, 2000, 4000, 8000, 15000]
+    this.firstAttempts = options.firstAttempts ?? 3
+    this.outageLimit = options.outageLimit ?? 300_000
+    this.stallLimit = options.stallLimit ?? 12_000
+    this.findAddress = options.findAddress
+    this.isOnline = options.isOnline ?? (() => navigator.onLine)
+    this.log = options.log ?? (() => undefined)
+    audio.addEventListener('playing', () => this.sounding())
+    audio.addEventListener('timeupdate', () => this.progressed())
+    audio.addEventListener('error', () => this.recover(`error ${audio.error?.code ?? ''}`))
+    // A live broadcast has no end: the server closed the connection.
+    audio.addEventListener('ended', () => this.recover('ended'))
+    audio.addEventListener('pause', () => this.pausedBySystem())
+    audio.addEventListener('waiting', () => this.log('waiting'))
+    audio.addEventListener('stalled', () => this.log('stalled'))
+    setInterval(() => this.check(), options.tick ?? 2000)
+  }
+
+  // ---- For the interface
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  snapshot = (): Snapshot => this.state
+
+  /** Seconds of sound since the app opened, across reconnections. */
+  secondsHeard(): number { return this.heard + this.audio.currentTime }
+
+  /** Must run inside the touch of the listener: iOS checks it. */
+  play(station: Station, queue: Station[] = []): void {
+    this.attempt = 0
+    this.hasPlayed = false
+    this.askedDirectory = false
+    this.replacement = undefined
+    this.wasInterrupted = false
+    this.set({ station, queue: queue.some((one) => one.id === station.id) ? queue : [station], status: 'connecting', title: '' })
+    this.open()
+  }
+
+  /** Always returns to the live point. */
+  resume(): void {
+    if (this.state.station && !isActive(this.state.status)) this.play(this.state.station, this.state.queue)
+  }
+
+  pause(): void {
+    this.wasInterrupted = false
+    this.halt('paused')
+  }
+
+  toggle(): void { isActive(this.state.status) ? this.pause() : this.resume() }
+
+  get canSkip(): boolean { return this.state.queue.length > 1 }
+
+  skip(step: 1 | -1): void {
+    const { queue, station } = this.state
+    const index = queue.findIndex((one) => one.id === station?.id)
+    if (!this.canSkip || index < 0) return
+    this.play(queue[(index + step + queue.length) % queue.length]!, queue)
+  }
+
+  /** Shows a station as chosen without sounding, for the start of the app. */
+  restore(station: Station): void {
+    if (!this.state.station) this.set({ station, queue: [station], status: 'paused', title: '' })
+  }
+
+  setTitle(title: string): void {
+    if (title !== this.state.title) this.set({ title })
+  }
+
+  // ---- For the surroundings
+
+  /** The app is visible again, or the network is back. Waiting has no sense any more. */
+  wake(reason: string): void {
+    if (this.state.status === 'reconnecting' || this.state.status === 'offline') {
+      this.log('wake', reason)
+      this.attempt = 0
+      this.open()
+    } else if (this.state.status === 'playing') {
+      // iOS sometimes keeps the page "playing" without sound. The next check decides in three seconds.
+      this.lastProgress = Math.min(this.lastProgress, Date.now()) - Math.max(0, this.stallLimit - 3000)
+    }
+  }
+
+  /** A call or an alarm took the audio. Not used for unplugged headphones, which must stay quiet. */
+  interrupted(): void {
+    if (this.state.status === 'playing' || this.state.status === 'reconnecting') this.wasInterrupted = true
+    else if (this.state.status === 'paused' && Date.now() - this.pausedAt < 2000 && this.pausedByIOS) this.wasInterrupted = true
+  }
+
+  interruptionEnded(): void {
+    if (!this.wasInterrupted) return
+    this.wasInterrupted = false
+    this.log('interruption ended')
+    if (this.state.status === 'paused') this.resume()
+  }
+
+  // ---- Inside
+
+  private pausedAt = 0
+  private pausedByIOS = false
+
+  private open(): void {
+    const { station } = this.state
+    if (!station) return
+    clearTimeout(this.retry)
+    const generation = ++this.generation
+    this.heard += this.audio.currentTime || 0
+    this.lastPosition = 0
+    this.lastProgress = Date.now()
+    this.audio.src = this.replacement ?? station.url
+    this.log('open', `${station.name} #${this.attempt}`)
+    this.audio.play().catch((error: unknown) => {
+      if (generation !== this.generation) return
+      const name = error instanceof Error ? error.name : String(error)
+      if (name === 'NotAllowedError') {
+        this.log('blocked')
+        this.halt('blocked')
+      } else if (name !== 'AbortError') {
+        this.recover(name)
+      }
+    })
+  }
+
+  private halt(status: Status): void {
+    clearTimeout(this.retry)
+    this.generation++
+    this.pausedAt = Date.now()
+    this.pausedByIOS = false
+    this.set({ status, title: '' })
+    // The address stays in the element: without it iOS removes the controls of the Lock Screen.
+    this.audio.pause()
+    this.log(status)
+  }
+
+  private sounding(): void {
+    if (!isActive(this.state.status)) return
+    this.attempt = 0
+    this.outageStart = 0
+    this.lastProgress = Date.now()
+    this.log('playing')
+    this.set({ status: 'playing' })
+    if (!this.hasPlayed) {
+      this.hasPlayed = true
+      this.onStarted?.(this.state.station!)
+    }
+  }
+
+  private progressed(): void {
+    if (this.audio.currentTime > this.lastPosition) {
+      this.lastPosition = this.audio.currentTime
+      this.lastProgress = Date.now()
+    }
+  }
+
+  private pausedBySystem(): void {
+    if (this.state.status !== 'playing' || this.audio.ended) return
+    this.log('paused by iOS')
+    clearTimeout(this.retry)
+    this.generation++
+    this.pausedAt = Date.now()
+    this.pausedByIOS = true
+    this.set({ status: 'paused' })
+  }
+
+  private check(): void {
+    this.progressed()
+    const { status } = this.state
+    if (status !== 'playing' && status !== 'connecting' && !(status === 'reconnecting' && this.retry === undefined)) return
+    if (Date.now() - this.lastProgress >= this.stallLimit) this.recover('silence')
+  }
+
+  private recover(reason: string): void {
+    if (!isActive(this.state.status)) return
+    this.log('cut', reason)
+    this.generation++
+    clearTimeout(this.retry)
+    this.lastProgress = Date.now()
+    const now = Date.now()
+    this.outageStart ||= now
+    if (!this.isOnline()) return this.set({ status: 'offline', title: '' })
+
+    this.attempt++
+    const finished = this.hasPlayed ? now - this.outageStart >= this.outageLimit : this.attempt >= this.firstAttempts
+    if (this.findAddress && !this.askedDirectory && (finished || this.attempt === 2)) {
+      this.askedDirectory = true
+      void this.tryNewAddress(finished)
+      if (finished) return
+    } else if (finished) {
+      return this.halt('failed')
+    }
+    this.set({ status: this.hasPlayed ? 'reconnecting' : 'connecting', title: '' })
+    const wait = this.delays[Math.min(this.attempt - 1, this.delays.length - 1)] ?? 0
+    // The first attempt does not wait: iOS can stop the clocks of a silent page.
+    if (wait === 0) this.open()
+    else this.retry = setTimeout(() => { this.retry = undefined; this.open() }, wait)
+  }
+
+  private async tryNewAddress(isLastChance: boolean): Promise<void> {
+    const id = this.state.station?.id
+    const url = id ? await this.findAddress!(id) : undefined
+    if (id !== this.state.station?.id || !isActive(this.state.status)) return
+    if (url && url !== this.state.station?.url) {
+      this.log('new address')
+      this.replacement = url
+      if (isLastChance) { this.attempt = this.firstAttempts - 2; this.open() }
+    } else if (isLastChance) {
+      this.halt('failed')
+    }
+  }
+
+  private set(change: Partial<Snapshot>): void {
+    this.state = { ...this.state, ...change }
+    this.listeners.forEach((listener) => listener())
+  }
+}
