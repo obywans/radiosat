@@ -60,6 +60,8 @@ export class Player {
   private replacement: string | undefined
   private retry: ReturnType<typeof setTimeout> | undefined
   private generation = 0
+  /** This address already failed. The browser reports one failure twice: in play() and as an event. */
+  private closed = false
   private lastPosition = 0
   private lastProgress = 0
   private heard = 0
@@ -76,9 +78,9 @@ export class Player {
     this.log = options.log ?? (() => undefined)
     audio.addEventListener('playing', () => this.sounding())
     audio.addEventListener('timeupdate', () => this.progressed())
-    audio.addEventListener('error', () => this.recover(`error ${audio.error?.code ?? ''}`))
+    audio.addEventListener('error', () => { if (!this.closed) this.recover(`error ${audio.error?.code ?? ''}`) })
     // A live broadcast has no end: the server closed the connection.
-    audio.addEventListener('ended', () => this.recover('ended'))
+    audio.addEventListener('ended', () => { if (!this.closed) this.recover('ended') })
     audio.addEventListener('pause', () => this.pausedBySystem())
     audio.addEventListener('waiting', () => this.log('waiting'))
     audio.addEventListener('stalled', () => this.log('stalled'))
@@ -176,6 +178,7 @@ export class Player {
     if (!station) return
     clearTimeout(this.retry)
     const generation = ++this.generation
+    this.closed = false
     this.heard += this.audio.currentTime || 0
     this.lastPosition = 0
     this.lastProgress = Date.now()
@@ -245,6 +248,7 @@ export class Player {
     if (!isActive(this.state.status)) return
     this.log('cut', reason)
     this.generation++
+    this.closed = true
     clearTimeout(this.retry)
     this.lastProgress = Date.now()
     const now = Date.now()

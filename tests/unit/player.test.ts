@@ -72,6 +72,20 @@ describe('player', () => {
     expect(status(player)).toBe('reconnecting')
   })
 
+  it('counts a failure once although the browser reports it twice', async () => {
+    audio.answer = () => Promise.reject(Object.assign(new Error(), { name: 'NotSupportedError' }))
+    const player = make({ firstAttempts: 3, delays: [0, 1000, 2000] })
+    player.play(station('a'))
+    await vi.advanceTimersByTimeAsync(0)
+    audio.emit('error')
+    expect(audio.opened).toHaveLength(2)
+    expect(status(player)).toBe('connecting')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(audio.opened).toHaveLength(3)
+    audio.emit('error')
+    expect(status(player)).toBe('failed')
+  })
+
   it('gives more time to connect than to a cut', () => {
     const player = make({ stallLimit: 12_000, connectLimit: 20_000 })
     player.play(station('a'))
