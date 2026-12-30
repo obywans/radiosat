@@ -2,7 +2,7 @@
 
 Última revisión: 30 de diciembre de 2026.
 
-RadioSat no tiene cuenta, publicidad, estadísticas, cookies propias ni rastreo. El autor no recibe ningún dato de quien la usa.
+RadioSat no tiene cuenta, publicidad, cookies propias ni rastreo. El autor solo ve lo mismo que tú: cuántas apps hay abiertas en este momento.
 
 ## Lo que se guarda en tu dispositivo
 
@@ -13,6 +13,7 @@ Las favoritas, las emisoras recientes, los ajustes y un registro técnico de cor
 Como en cualquier web, cada servidor al que te conectas ve tu dirección IP.
 
 - **GitHub Pages** entrega la app y el catálogo. Se aplica la [declaración de privacidad de GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- **El contador en directo** mantiene una conexión con un servidor propio en Cloudflare mientras la app está en pantalla o suena. No recibe quién eres ni qué escuchas, y no guarda un historial. Cloudflare ve tu dirección IP y aplica su [política de privacidad](https://www.cloudflare.com/privacypolicy/). Puedes quitarlo en Ajustes, «Contador en directo».
 - **La emisora que escuchas** recibe la petición de su audio. Algunas emisoras tienen sus propias condiciones y su propia publicidad en antena.
 - **La web de cada emisora** entrega su logotipo cuando aparece en pantalla. El catálogo no incluye los logotipos que ponían cookies el 30 de diciembre de 2026. Puedes evitar todos en Ajustes, «Mostrar logotipos».
 - **El servidor de la emisora**, en algunos casos, informa del título de la canción.

@@ -85,7 +85,8 @@ export class Player {
     audio.addEventListener('ended', () => { if (!this.closed) this.recover('ended') })
     audio.addEventListener('pause', () => this.pausedBySystem())
     audio.addEventListener('waiting', () => this.log('waiting'))
-    audio.addEventListener('stalled', () => this.log('stalled'))
+    // While paused iOS repeats it every five seconds.
+    audio.addEventListener('stalled', () => { if (isActive(this.state.status)) this.log('stalled') })
     setInterval(() => this.check(), options.tick ?? 2000)
   }
 

@@ -18,7 +18,7 @@ La app no caduca a los 7 días porque no lleva firma. Depende de que esta págin
 
 ## Qué incluye
 
-- 14.809 emisoras de 223 países o territorios, 1.564 de ellas en España. Todas sonaron en WebKit, el motor de Safari, el 30 de diciembre de 2026.
+- 14.807 emisoras de 223 países o territorios, 1.564 de ellas en España. Todas sonaron en WebKit, el motor de Safari, el 30 de diciembre de 2026.
 - Búsqueda por nombre, ciudad, país, idioma y género.
 - Favoritas con orden propio, emisoras recientes y última emisora.
 - Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
@@ -36,7 +36,9 @@ La app no caduca a los 7 días porque no lleva firma. Depende de que esta págin
 | Pausa desde la pantalla bloqueada | Simulador, iOS 27.3 | Funciona |
 | Reproducir desde la pantalla bloqueada, 15 s después de la pausa | Simulador, iOS 27.3 | No actúa hasta abrir la app |
 | Cerrar la app, abrirla y reproducir | Simulador, iOS 27.3 | Funciona |
-| Segundo plano, bloqueo, llamadas, Bluetooth y AirPlay | iPhone 15 Pro Max | Sin probar |
+| Sonido con la app en segundo plano | iPhone 15 Pro Max, iOS 27.3.1 | 50 s fuera, 47 s de sonido, con dos cambios de emisora |
+| Siguiente, anterior y pausa desde los controles del iPhone | iPhone 15 Pro Max, iOS 27.3.1 | Funcionan |
+| Llamadas, Bluetooth, AirPlay y cortes de red | iPhone 15 Pro Max | Sin probar |
 
 El fallo de la pausa coincide con el [aviso 243258 de WebKit](https://bugs.webkit.org/show_bug.cgi?id=243258), que sigue abierto.
 
@@ -59,6 +61,8 @@ npm run build
 ```
 
 React y React DOM son las únicas dependencias de la app publicada. Cada cambio en `main` se publica con GitHub Actions.
+
+El contador en directo está en `live/`: `room` cuenta las conexiones con un Durable Object de Cloudflare y `site` es su dirección pública. Se publican con `wrangler deploy` en `live/room` y después `wrangler pages deploy` en `live/site`. Sin él, la app funciona igual y no muestra la cifra.
 
 El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan. `tools/export_globe.py` dibuja la Tierra de noche con las ciudades de GeoNames.
 

@@ -4,9 +4,10 @@ import { currentAddress } from './catalog'
 import { isStandalone, record, watchBackground } from './diagnostics'
 import { translate, type Text } from './i18n'
 import { getLibrary, remember, subscribeLibrary } from './library'
+import { LiveCount } from './live'
 import { connectSystem } from './media'
 import { watchTitles } from './metadata'
-import { Player } from './player'
+import { Player, isActive } from './player'
 
 /** The audio element is not in the page: no screen change can stop it. */
 export const audio = new Audio()
@@ -17,6 +18,9 @@ export const player = new Player(audio, {
   connectLimit: /Chrome\//.test(navigator.userAgent) ? 50_000 : 20_000,
 })
 
+const live = new LiveCount(import.meta.env.VITE_LIVE_URL, () =>
+  getLibrary().live && navigator.onLine && (document.visibilityState === 'visible' || isActive(player.snapshot().status)))
+
 export function startServices(): void {
   player.onStarted = remember
   const { last } = getLibrary()
@@ -25,9 +29,16 @@ export function startServices(): void {
   watchTitles(player, audio)
   watchBackground(() => player.secondsHeard(), () => player.snapshot().status)
   record('start', isStandalone() ? 'installed' : 'browser')
+  player.subscribe(live.sync)
+  subscribeLibrary(live.sync)
+  document.addEventListener('visibilitychange', live.hurry)
+  addEventListener('online', live.hurry)
+  addEventListener('offline', live.sync)
+  live.sync()
 }
 
 export const usePlayer = () => useSyncExternalStore(player.subscribe, player.snapshot)
+export const useLive = () => useSyncExternalStore(live.subscribe, live.snapshot)
 export const useLibrary = () => useSyncExternalStore(subscribeLibrary, getLibrary)
 
 export function useText(): (key: Text, value?: string | number) => string {

@@ -13,6 +13,9 @@ EUROPE = set("AD AL AT AX BA BE BG BY CH CY CZ DE DK EE FI FO FR GB GG GI GR HR 
 database, curated, out, logos, *results = sys.argv[1:]
 good_logos = set(json.load(open(logos)))
 
+# Stations that stopped after the validation.
+excluded = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "excluded.json")))
+
 passed = set()
 for path in results:
     passed |= {key for key, value in json.load(open(path)).items() if value == "ok"}
@@ -26,7 +29,7 @@ db = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
 db.row_factory = sqlite3.Row
 stations = {}
 for row in db.execute("SELECT * FROM stations ORDER BY popularity DESC, name"):
-    if row["id"] in passed and row["country"]:
+    if row["id"] in passed and row["id"] not in excluded and row["country"]:
         tags = [tag for tag in row["tags"].split(",") if tag and tag not in VAGUE]
         stations[row["id"]] = dict(
             id=row["id"], name=" ".join(row["name"].split())[:80], url=secure(row["url"]), logo=row["logo"] if row["logo"] in good_logos else "",

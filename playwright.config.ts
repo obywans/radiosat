@@ -6,7 +6,9 @@ export default defineConfig({
   retries: 1,
   workers: 4,
   use: { baseURL: 'http://localhost:4173/radiosat/', locale: 'es-ES' },
-  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173/radiosat/', reuseExistingServer: false, timeout: 60_000 },
+  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173/radiosat/', reuseExistingServer: false,
+    // The tests must not count as people.
+    env: { VITE_LIVE_URL: 'ws://localhost:4999' }, timeout: 60_000 },
   projects: [
     { name: 'iphone', use: { ...devices['iPhone 15 Pro Max'] } },
     { name: 'safari', use: { ...devices['Desktop Safari'] } },

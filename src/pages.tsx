@@ -1,7 +1,7 @@
 import { Globe, HORIZON, WHOLE, signalOf, useWorld } from './GlobeCanvas'
 import { coordinates, locate, nearestCountry } from './globe'
 import { useCallback, useDeferredValue, useMemo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { href, player, useLibrary, useLoad, usePlayer, useText } from './app'
+import { href, player, useLibrary, useLive, useLoad, usePlayer, useText } from './app'
 import { EUROPE, countryName, details, flag, fold, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
 import { categoryNames } from './i18n'
@@ -53,6 +53,20 @@ export function titleSize(name: string): { fontSize: string } {
   return { fontSize: `min(${(100 / longest).toFixed(1)}vw, ${name.length > 28 ? 2 : name.length > 16 ? 2.7 : 3.5}rem)` }
 }
 
+/** Red light and the number of apps open now. Without a connection it is not shown. */
+function LiveBadge() {
+  const text = useText()
+  const { language } = useLibrary()
+  const count = useLive()
+  if (!count) return null
+  const figure = count.toLocaleString(language)
+  return (
+    <p className="live" role="img" aria-label={count === 1 ? text('liveOne') : text('liveMany', figure)}>
+      <i />LIVE <b>{figure}</b>
+    </p>
+  )
+}
+
 /** Opening shot: the night side of the Earth, over the place of the station. */
 function Stage() {
   const text = useText()
@@ -77,6 +91,7 @@ function Stage() {
       <Globe world={world} shot={HORIZON} station={station} signal={signalOf(status)} />
       <header className="stage-bar">
         <h1>RadioSat</h1>
+        <LiveBadge />
         <a className="icon-button glass" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>
       </header>
       <div className="stage-title">
@@ -373,7 +388,7 @@ export function Recents() {
 
 export function Settings() {
   const text = useText()
-  const { language, appearance, country, region, logos } = useLibrary()
+  const { language, appearance, country, region, logos, live } = useLibrary()
   return (
     <Page title={text('settings')} back>
       <section className="settings">
@@ -391,6 +406,7 @@ export function Settings() {
         <Line label={text('appLanguage')} value={language} onChange={(value) => update({ language: value as Language })} options={[['es', 'Español'], ['en', 'English']]} />
         <Line label={text('appearance')} value={appearance} onChange={(value) => update({ appearance: value as Appearance })} options={[['auto', text('auto')], ['light', text('light')], ['dark', text('dark')]]} />
         <label className="line"><span>{text('logos')}<small>{text('logosHint')}</small></span><input type="checkbox" className="switch" checked={logos} onChange={(event) => update({ logos: event.target.checked })} /></label>
+        <label className="line"><span>{text('liveCounter')}<small>{text('liveHint')}</small></span><input type="checkbox" className="switch" checked={live} onChange={(event) => update({ live: event.target.checked })} /></label>
       </section>
       <section className="settings">
         <a className="line" href={href('install')}><span>{text('install')}</span><Icon name="forward" size={14} /></a>

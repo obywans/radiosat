@@ -10,6 +10,8 @@ export interface Library {
   language: Language
   appearance: Appearance
   logos: boolean
+  /** Takes part in the live counter. */
+  live: boolean
   /** Version of the design. The second one was made for the dark appearance. */
   look: 2
 }
@@ -21,7 +23,7 @@ const RECENTS = 50
 const browserLanguage = (): Language => (navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en')
 
 const initial = (): Library => ({
-  favourites: [], recents: [], last: undefined, country: 'ES', region: '', language: browserLanguage(), appearance: 'dark', logos: true, look: 2,
+  favourites: [], recents: [], last: undefined, country: 'ES', region: '', language: browserLanguage(), appearance: 'dark', logos: true, live: true, look: 2,
 })
 
 const isStation = (value: unknown): value is Station => {
@@ -48,6 +50,7 @@ export function parse(text: string | null): Library {
     language: saved.language === 'es' || saved.language === 'en' ? saved.language : base.language,
     appearance: saved.look === 2 && (saved.appearance === 'light' || saved.appearance === 'auto') ? saved.appearance : 'dark',
     logos: saved.logos !== false,
+    live: saved.live !== false,
     look: 2,
   }
 }

@@ -1,0 +1,14 @@
+name = "radiosat-room"
+main = "room.js"
+compatibility_date = "2026-12-01"
+# Only the site below can reach it.
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

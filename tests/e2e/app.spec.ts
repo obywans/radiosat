@@ -25,6 +25,20 @@ test('uses the wide letter in every title', async ({ page }) => {
   }
 })
 
+test('shows how many people are here, and nothing without a connection', async ({ page }) => {
+  let server: { send(text: string): void; close(): Promise<void> } | undefined
+  await page.routeWebSocket('ws://localhost:4999', (socket) => { server = socket; socket.send('1284') })
+  await page.goto('')
+  await expect(page.getByRole('img', { name: '1284 personas usan RadioSat ahora' })).toHaveText('LIVE 1284')
+  server!.send('1')
+  await expect(page.getByRole('img', { name: '1 persona usa RadioSat ahora' })).toBeVisible()
+  await page.goto('#/settings')
+  await page.getByLabel('Contador en directo').uncheck()
+  await page.goto('#/home')
+  await expect(page.locator('.tagline')).toBeVisible()
+  await expect(page.locator('.live')).toHaveCount(0)
+})
+
 test('searches by name, city, language and genre', async ({ page }) => {
   await page.goto('#/search')
   const field = page.getByRole('searchbox')
