@@ -1,78 +1,80 @@
 # RadioSat
 
-Radio en directo de España y del mundo para el iPhone. Es una app web: se instala desde Safari, sin App Store y sin certificados.
+Live radio from the world, made for the iPhone. It is a web app: you install it from Safari, without the App Store and without certificates.
 
 **https://obywans.github.io/radiosat/**
 
-No tiene anuncios, cuenta, pagos ni rastreo. La publicidad que emite cada emisora forma parte de su programa y la app no la modifica.
+Spanish: [README.es.md](README.es.md)
 
-## Instalar en el iPhone
+It has no ads, no account, no payments and no tracking. The advertising that a station broadcasts is part of its programme, and the app does not change it.
 
-1. Abre la dirección en Safari.
-2. Toca Compartir. Si no lo ves, toca antes el botón de menú que está junto a la dirección.
-3. Toca «Ver más» y elige «Añadir a pantalla de inicio».
-4. Deja activado «Abrir como app web» y toca «Añadir».
-5. Abre RadioSat desde su icono y añade allí tus favoritas. La app instalada no comparte datos con Safari.
+## Install it on the iPhone
 
-La app no caduca a los 7 días porque no lleva firma. Depende de que esta página siga publicada en GitHub Pages.
+1. Open the address in Safari.
+2. Tap Share. If you do not see it, first tap the menu button next to the address.
+3. Tap "View More" and choose "Add to Home Screen".
+4. Leave "Open as Web App" on and tap "Add".
+5. Open RadioSat from its icon and add your favourites there. The installed app does not share data with Safari.
 
-## Qué incluye
+The app does not expire after 7 days, because it has no signature. It depends on this page: GitHub Pages must continue to publish it.
 
-- 14.807 emisoras de 223 países o territorios, 1.564 de ellas en España. Todas sonaron en WebKit, el motor de Safari, el 30 de diciembre de 2026.
-- Búsqueda por nombre, ciudad, país, idioma y género.
-- Favoritas con orden propio, emisoras recientes y última emisora.
-- Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
-- Controles en la pantalla bloqueada y AirPlay, donde iOS los permite.
-- Aspecto claro y oscuro.
-- En 12 idiomas: español, inglés, alemán, danés, francés, italiano, neerlandés, noruego, polaco, portugués, rumano y sueco. La app toma el idioma del teléfono y, si no lo tiene, usa el inglés.
-- «Mi país» sale de la zona horaria del teléfono, sin pedir permisos. En Ajustes se puede elegir otro país y otro idioma.
-- Apertura sin conexión. El audio necesita red y nunca se guarda.
+## What it includes
 
-## Qué está probado
+- 14,807 stations from 223 countries or territories, 1,564 of them in Spain. All of them played in WebKit, the engine of Safari, on 30 December 2026.
+- Search by name, city, country, language and genre.
+- Favourites in your own order, recent stations and the last station.
+- Automatic reconnection. If the address of a station changes, the app asks Radio Browser for the new one.
+- Controls on the lock screen and AirPlay, where iOS allows them.
+- Light and dark appearance.
+- 12 languages: Spanish, English, German, Danish, French, Italian, Dutch, Norwegian, Polish, Portuguese, Romanian and Swedish. The app uses the language of the phone. If it does not have that language, it uses English.
+- "My country" comes from the time zone of the phone, without a permission. In Settings you can choose another country and another language.
+- It opens without a connection. The audio needs the network and is never saved.
 
-| Prueba | Dónde | Resultado |
+## What is tested
+
+| Test | Where | Result |
 |---|---|---|
-| Sonido con Safari abierto | iPhone 15 Pro Max, iOS 27.3.1 | Funciona |
-| Instalación y apertura desde el icono | Simulador, iOS 27.3 | Funciona |
-| Sonido con la app en segundo plano | Simulador, iOS 27.3 | 66 s fuera, 66 s de sonido |
-| Pausa desde la pantalla bloqueada | Simulador, iOS 27.3 | Funciona |
-| Reproducir desde la pantalla bloqueada, 15 s después de la pausa | Simulador, iOS 27.3 | No actúa hasta abrir la app |
-| Cerrar la app, abrirla y reproducir | Simulador, iOS 27.3 | Funciona |
-| Sonido con la app en segundo plano | iPhone 15 Pro Max, iOS 27.3.1 | 50 s fuera, 47 s de sonido, con dos cambios de emisora |
-| Siguiente, anterior y pausa desde los controles del iPhone | iPhone 15 Pro Max, iOS 27.3.1 | Funcionan |
-| Llamadas, Bluetooth, AirPlay y cortes de red | iPhone 15 Pro Max | Sin probar |
+| Sound with Safari open | iPhone 15 Pro Max, iOS 27.3.1 | Works |
+| Install and open from the icon | Simulator, iOS 27.3 | Works |
+| Sound with the app in the background | Simulator, iOS 27.3 | 66 s away, 66 s of sound |
+| Pause from the lock screen | Simulator, iOS 27.3 | Works |
+| Play from the lock screen, 15 s after the pause | Simulator, iOS 27.3 | Does nothing until you open the app |
+| Close the app, open it and play | Simulator, iOS 27.3 | Works |
+| Sound with the app in the background | iPhone 15 Pro Max, iOS 27.3.1 | 50 s away, 47 s of sound, with two station changes |
+| Next, previous and pause from the iPhone controls | iPhone 15 Pro Max, iOS 27.3.1 | Work |
+| Calls, Bluetooth, AirPlay and network cuts | iPhone 15 Pro Max | Not tested |
 
-El fallo de la pausa coincide con el [aviso 243258 de WebKit](https://bugs.webkit.org/show_bug.cgi?id=243258), que sigue abierto.
+The pause fault matches [WebKit bug 243258](https://bugs.webkit.org/show_bug.cgi?id=243258), which is still open.
 
-## Límites
+## Limits
 
-- Una página segura solo puede reproducir direcciones `https`. Las emisoras que solo emiten por `http` no están en el catálogo.
-- Chrome 161 de escritorio tarda más de 30 segundos en empezar un MP3 en directo. Safari tarda unos 3.
-- El volumen se cambia con los botones del iPhone. iOS no deja que una web lo controle.
-- El título de la canción solo aparece con algunas emisoras, porque el navegador no puede leer el que va dentro del audio.
+- A secure page can play only `https` addresses. Stations that broadcast only on `http` are not in the catalogue.
+- Chrome 161 on a computer takes more than 30 seconds to start a live MP3. Safari takes about 3.
+- You change the volume with the buttons of the iPhone. iOS does not let a web page control it.
+- The song title appears only with some stations, because the browser cannot read the title inside the audio.
 
-## Desarrollo
+## Development
 
 ```sh
 npm ci
 npm run dev
-npm test                 # motor de audio, búsqueda y catálogo
+npm test                 # audio engine, search and catalogue
 npx playwright install webkit chromium firefox
-npm run e2e              # WebKit, Chromium y Firefox
+npm run e2e              # WebKit, Chromium and Firefox
 npm run build
 ```
 
-React y React DOM son las únicas dependencias de la app publicada. Cada cambio en `main` se publica con GitHub Actions.
+React and React DOM are the only dependencies of the published app. GitHub Actions publishes each change on `main`.
 
-El contador en directo está en `live/`: `room` cuenta las conexiones con un Durable Object de Cloudflare y `site` es su dirección pública. Se publican con `wrangler deploy` en `live/room` y después `wrangler pages deploy` en `live/site`. Sin él, la app funciona igual y no muestra la cifra.
+The live counter is in `live/`: `room` counts the connections with a Cloudflare Durable Object, and `site` is its public address. Publish them with `wrangler deploy` in `live/room` and then `wrangler pages deploy` in `live/site`. To use another counter, set `VITE_LIVE_URL` when you build. If the counter does not answer, the app works the same and does not show the number.
 
-El catálogo está en `public/data`. `tools/validate.sh` reproduce cada dirección en WebKit y `tools/export_catalog.py` escribe solo las que suenan. `tools/export_globe.py` dibuja la Tierra de noche con las ciudades de GeoNames. `tools/export_zones.py` escribe el país de cada zona horaria con la base de datos de IANA.
+The catalogue is in `public/data`. `tools/validate.sh` plays each address in WebKit, and `tools/export_catalog.py` writes only the ones that play. `tools/export_globe.py` draws the Earth at night with the cities of GeoNames. `tools/export_zones.py` writes the country of each time zone from the IANA database.
 
-## Fuentes y derechos
+## Sources and rights
 
-- Emisoras: [Radio Browser](https://www.radio-browser.info), directorio comunitario de dominio público.
-- Lugares y luces del globo: [GeoNames](https://www.geonames.org), CC BY 4.0.
-- Letra: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1.
-- Código: licencia MIT.
+- Stations: [Radio Browser](https://www.radio-browser.info), a community directory in the public domain.
+- Places and lights of the globe: [GeoNames](https://www.geonames.org), CC BY 4.0.
+- Typeface: [Archivo](https://github.com/Omnibus-Type/Archivo), SIL Open Font License 1.1.
+- Code: MIT licence.
 
-La app enlaza a los servidores de cada emisora. No copia ni retransmite su audio. Los nombres y logotipos pertenecen a sus titulares. Si representas a una emisora y quieres que salga del catálogo, abre un aviso en este repositorio.
+The app links to the servers of each station. It does not copy or retransmit their audio. The names and logos belong to their owners. If you represent a station and want it out of the catalogue, open an issue in this repository.

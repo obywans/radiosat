@@ -73,7 +73,7 @@ export function StationRow({ station, queue, children }: { station: Station; que
   const active = chosen && isActive(status)
   return (
     <li className={`row ${chosen ? 'chosen' : ''}`}>
-      <button className="row-main" onClick={() => (active ? player.pause() : player.play(station, queue))} aria-label={`${active ? text('pause') : text('play')}: ${station.name}`}>
+      <button className="row-main" onClick={() => (active ? player.pause() : player.play(station, queue))} aria-label={`${active ? text('pause') : text('play')}: ${station.name} ${place(station)}`}>
         <Artwork station={station} />
         <span className="row-text"><strong>{station.name}</strong><small>{place(station)}</small></span>
         {active && <Bars />}

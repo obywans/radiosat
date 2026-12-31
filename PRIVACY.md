@@ -1,28 +1,28 @@
-# Privacidad
+# Privacy
 
-Última revisión: 30 de diciembre de 2026.
+Last review: 31 December 2026. Spanish: [PRIVACY.es.md](PRIVACY.es.md)
 
-RadioSat no tiene cuenta, publicidad, cookies propias ni rastreo. El autor solo ve lo mismo que tú: cuántas apps hay abiertas en este momento.
+RadioSat has no account, no advertising, no cookies of its own and no tracking. The author sees only what you see: how many apps are open at this moment.
 
-## Lo que se guarda en tu dispositivo
+## What stays on your device
 
-Las favoritas, las emisoras recientes, los ajustes y un registro técnico de cortes de audio. Se borran al eliminar la app o los datos del sitio. El registro solo sale del dispositivo si tú lo copias.
+Your favourites, recent stations, settings and a technical log of audio cuts. They are deleted when you delete the app or the data of the site. The log leaves the device only if you copy it.
 
-La app lee el idioma y la zona horaria del teléfono para elegir el idioma y el país. No usa tu ubicación y no envía esos datos a nadie.
+The app reads the language and the time zone of the phone to choose the language and the country. It does not use your location and does not send this data to anyone.
 
-## Con quién se conecta tu dispositivo
+## What your device connects to
 
-Como en cualquier web, cada servidor al que te conectas ve tu dirección IP.
+As on any web page, each server that you connect to sees your IP address.
 
-- **GitHub Pages** entrega la app y el catálogo. Se aplica la [declaración de privacidad de GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
-- **El contador en directo** mantiene una conexión con un servidor propio en Cloudflare mientras la app está en pantalla o suena. No recibe quién eres ni qué escuchas, y no guarda un historial. Cloudflare ve tu dirección IP y aplica su [política de privacidad](https://www.cloudflare.com/privacypolicy/). Puedes quitarlo en Ajustes, «Contador en directo».
-- **La emisora que escuchas** recibe la petición de su audio. Algunas emisoras tienen sus propias condiciones y su propia publicidad en antena.
-- **La web de cada emisora** entrega su logotipo cuando aparece en pantalla. El catálogo no incluye los logotipos que ponían cookies el 30 de diciembre de 2026. Puedes evitar todos en Ajustes, «Mostrar logotipos».
-- **El servidor de la emisora**, en algunos casos, informa del título de la canción.
-- **Radio Browser** recibe las palabras de tu búsqueda solo si tocas «Buscar en el directorio completo». También recibe el identificador de una emisora cuando su dirección falla, para encontrar la nueva.
+- **GitHub Pages** delivers the app and the catalogue. The [GitHub privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) applies.
+- **The live counter** keeps a connection to a server of this project on Cloudflare while the app is on the screen or plays. It does not receive who you are or what you listen to, and it keeps no history. Cloudflare sees your IP address and applies its [privacy policy](https://www.cloudflare.com/privacypolicy/). You can turn it off in Settings, "Live counter".
+- **The station you listen to** receives the request for its audio. Some stations have their own conditions and their own advertising on air.
+- **The website of each station** delivers its logo when the logo appears on the screen. The catalogue does not include the logos that set cookies on 30 December 2026. You can turn off all logos in Settings, "Show logos".
+- **The server of the station**, in some cases, gives the title of the song.
+- **Radio Browser** receives the words of your search only if you tap "Search the full directory". It also receives the identifier of a station when its address fails, to find the new one.
 
-La app no envía la página de procedencia a ninguno de ellos.
+The app does not send the address of its page to any of them.
 
-## Contacto
+## Contact
 
-Abre un aviso en https://github.com/obywans/radiosat/issues. Es público: no escribas datos personales.
+Open an issue at https://github.com/obywans/radiosat/issues. It is public: do not write personal data.

@@ -78,7 +78,7 @@ main:has(.stage) { max-width: none; padding-top: 0; } main:has(.stage) > :not(.s
 .shelf, .block { margin-top: 30px; }
 .shelf > header, .block > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 var(--edge) 12px; }
 h2 { font-family: Archivo, system-ui, sans-serif; font-size: 1.3rem; font-weight: 800; line-height: 1.15; font-stretch: 110%; letter-spacing: -0.02em; }
-.shelf > header a, .block > header a { flex: none; padding: 6px 0; color: var(--accent); font-size: 0.92rem; font-weight: 600; }
+.shelf > header a, .block > header a { flex: none; display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin: -5px 0; color: var(--accent); font-size: 0.92rem; font-weight: 600; }
 .shelf ul { display: flex; gap: 14px; overflow-x: auto; padding: 0 var(--edge) 4px; scroll-padding: var(--edge); scroll-snap-type: x proximity; scrollbar-width: none; }
 .shelf ul::-webkit-scrollbar { display: none; }
 .shelf li { flex: 0 0 144px; scroll-snap-align: start; } .shelf.wide li { flex-basis: 188px; }

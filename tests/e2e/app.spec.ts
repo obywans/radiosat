@@ -168,7 +168,7 @@ test('plays a real station, shows it and remembers it', async ({ page }) => {
   test.setTimeout(90_000) // Chrome 161 needs more than 30 s to start a live MP3
   await page.goto('#/search')
   await page.getByRole('searchbox').fill('cadena ser')
-  await page.getByRole('button', { name: 'Reproducir: Cadena SER', exact: true }).click()
+  await page.getByRole('button', { name: /^Reproducir: Cadena SER 🇪🇸/u }).first().click()
   await page.getByRole('link', { name: /^Reproductor/ }).click()
   await expect(page.getByRole('dialog').getByRole('status')).toHaveText('En directo', { timeout: 50_000 })
   await page.getByRole('dialog').getByRole('button', { name: 'Pausa' }).click()
