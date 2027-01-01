@@ -40,6 +40,7 @@ export function connectSystem(player: Player, artwork: (station: Station) => Med
 
   let shown = ''
   let skippable: boolean | undefined
+  let sounding = false
   const update = () => {
     const { station, status, title } = player.snapshot()
     if (!station) return
@@ -50,7 +51,10 @@ export function connectSystem(player: Player, artwork: (station: Station) => Med
       media.metadata = new MediaMetadata({ title: title || station.name, artist: title ? station.name : place, album: 'RadioSat', artwork: artwork(station) })
     }
     media.playbackState = status === 'paused' || status === 'blocked' || status === 'failed' ? 'paused' : 'playing'
-    if (skippable !== player.canSkip) {
+    // iOS drops the handlers set before the sound: its Lock Screen and CarPlay then show 10-second keys.
+    const started = status === 'playing' && !sounding
+    sounding = status === 'playing'
+    if (started || skippable !== player.canSkip) {
       skippable = player.canSkip
       handle('previoustrack', skippable ? () => player.skip(-1) : null)
       handle('nexttrack', skippable ? () => player.skip(1) : null)
