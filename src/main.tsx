@@ -7,6 +7,7 @@ import { getLibrary } from './library'
 import { Categories, Category, Countries, Country, Diagnostics, Explore, Favourites, Home, Install, Recents, Search, Settings } from './pages'
 import { FullPlayer, MiniPlayer } from './PlayerView'
 import './style.css'
+import { followVersions } from './update'
 
 const TABS: [route: string, icon: IconName, also: string[]][] = [
   ['home', 'home', ['settings', 'install', 'diagnostics']],
@@ -84,4 +85,4 @@ void loadLanguage(getLibrary().language).then(() => {
   startServices()
   createRoot(document.getElementById('root')!).render(<App />)
 })
-if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) followVersions(`${import.meta.env.BASE_URL}sw.js`)

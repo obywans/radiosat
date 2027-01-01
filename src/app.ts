@@ -54,7 +54,7 @@ export function startServices(): void {
   connectSystem(player, (station) => lockScreenImages(station, getLibrary().logos))
   watchTitles(player, audio)
   watchBackground(() => player.secondsHeard(), () => player.snapshot().status)
-  record('start', isStandalone() ? 'installed' : 'browser')
+  record('start', `${isStandalone() ? 'installed' : 'browser'} ${__BUILD__}`)
   player.subscribe(live.sync)
   subscribeLibrary(live.sync)
   document.addEventListener('visibilitychange', live.hurry)

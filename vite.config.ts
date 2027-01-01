@@ -36,6 +36,8 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base,
+  // Shown in Settings, to know which version a phone is running.
+  define: { __BUILD__: JSON.stringify(new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 16)) },
   plugins: [react(), serviceWorker()],
   build: { target: 'safari17', assetsInlineLimit: 0 },
   test: { include: ['tests/unit/**/*.test.ts'], environment: 'node' },

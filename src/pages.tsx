@@ -464,7 +464,7 @@ export function Settings() {
         <a className="line" href="https://github.com/obywans/radiosat/blob/main/PRIVACY.md" target="_blank" rel="noreferrer"><span>{text('privacy')}</span><Icon name="forward" size={14} /></a>
         <a className="line" href="https://github.com/obywans/radiosat" target="_blank" rel="noreferrer"><span>{text('code')}</span><Icon name="forward" size={14} /></a>
       </section>
-      <section className="prose"><h2>{text('about')}</h2><p>{text('aboutText')}</p><p>{text('sources')}</p></section>
+      <section className="prose"><h2>{text('about')}</h2><p>{text('aboutText')}</p><p>{text('sources')}</p><p className="footnote">RadioSat · {__BUILD__}</p></section>
     </Page>
   )
 }
