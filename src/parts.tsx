@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { goBack, player, useLibrary, useLoad, usePlayer, useText, type Loaded } from './app'
+import { goBack, player, showPlayer, useLibrary, useLoad, usePlayer, useText, type Loaded } from './app'
 import { brokenLogos } from './artwork'
 import { countryName, details, flag, type Row } from './catalog'
 import { useWorld } from './GlobeCanvas'
@@ -55,12 +55,12 @@ export function usePlace(): (station: Station) => string {
   }
 }
 
-export function Star({ station }: { station: Station }) {
+export function Star({ station, heart = false }: { station: Station; heart?: boolean }) {
   const text = useText()
   const saved = useLibrary().favourites.some((one) => one.id === station.id)
   return (
     <button className={`icon-button star ${saved ? 'on' : ''}`} aria-pressed={saved} aria-label={`${text('addFavourite')}: ${station.name}`} onClick={() => toggleFavourite(station)}>
-      <Icon name={saved ? 'star' : 'starEmpty'} />
+      <Icon name={heart ? (saved ? 'heart' : 'heartEmpty') : saved ? 'star' : 'starEmpty'} size={heart ? 30 : 24} />
     </button>
   )
 }
@@ -73,7 +73,7 @@ export function StationRow({ station, queue, children }: { station: Station; que
   const active = chosen && isActive(status)
   return (
     <li className={`row ${chosen ? 'chosen' : ''}`}>
-      <button className="row-main" onClick={() => (active ? player.pause() : player.play(station, queue))} aria-label={`${active ? text('pause') : text('play')}: ${station.name} ${place(station)}`}>
+      <button className="row-main" onClick={() => { if (active) return player.pause(); player.play(station, queue); showPlayer() }} aria-label={`${active ? text('pause') : text('play')}: ${station.name} ${place(station)}`}>
         <Artwork station={station} />
         <span className="row-text"><strong>{station.name}</strong><small>{place(station)}</small></span>
         {active && <Bars />}
@@ -131,7 +131,7 @@ export function Shelf({ title, stations, more, wide }: { title: string; stations
           const active = current?.id === station.id && isActive(status)
           return (
             <li key={station.id}>
-              <button className={`poster ${active ? 'on' : ''}`} onClick={() => (active ? player.pause() : player.play(station, stations))} aria-label={`${active ? text('pause') : text('play')}: ${station.name}`}>
+              <button className={`poster ${active ? 'on' : ''}`} onClick={() => { if (active) return player.pause(); player.play(station, stations); showPlayer() }} aria-label={`${active ? text('pause') : text('play')}: ${station.name}`}>
                 <Artwork station={station} size="large" />
                 <span className="poster-name">{active && <Bars />}{station.name}</span>
               </button>

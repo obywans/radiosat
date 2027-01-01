@@ -173,9 +173,38 @@ test('plays a real station, shows it and remembers it', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('status')).toHaveText('En directo', { timeout: 50_000 })
   await page.getByRole('dialog').getByRole('button', { name: 'Pausa' }).click()
   await expect(page.getByRole('dialog').getByRole('status')).toHaveText('En pausa')
-  await page.getByRole('button', { name: 'Cerrar' }).click()
+  await page.getByRole('button', { name: 'Ver emisoras' }).click()
   await page.goto('#/recents')
   await expect(page.locator('.row strong').first()).toHaveText('Cadena SER')
+})
+
+test('the installed app is a radio: it opens on the player', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true })
+    const station = { id: 'x', name: 'Radio Prueba de nombre muy largo para la pantalla', url: 'https://example.invalid/live', logo: '', home: '', country: 'ES', region: '', city: '', language: '', tags: [], categories: 0, codec: '', bitrate: 0 }
+    localStorage.setItem('radiosat.library', JSON.stringify({ last: station, favourites: [], look: 2 }))
+    // What the Lock Screen receives.
+    const handlers: Record<string, boolean> = ((window as unknown as { handlers: Record<string, boolean> }).handlers = {})
+    const set = navigator.mediaSession?.setActionHandler.bind(navigator.mediaSession)
+    if (set) navigator.mediaSession.setActionHandler = (action, run) => { handlers[action] = !!run; set(action, run) }
+  })
+  await page.goto('')
+  const player = page.getByRole('dialog')
+  await expect(player.getByRole('heading', { name: /^Radio Prueba/ })).toBeVisible()
+  await expect(player.getByRole('button', { name: 'Emisora siguiente' }).or(player.getByRole('button', { name: /iguiente/ }))).toBeEnabled()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { handlers: Record<string, boolean> }).handlers)).toMatchObject({ previoustrack: true, nexttrack: true })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(player.getByRole('button', { name: /^(Reproducir|Pausa)$/ })).toBeInViewport({ ratio: 1 })
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(violations.map((one) => `${one.id} ${one.nodes[0]?.html.slice(0, 160)}`)).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await player.getByRole('button', { name: 'Ver emisoras' }).click()
+  await page.goBack()
+  await player.getByRole('button', { name: 'Ver emisoras' }).click()
+  await expect(page.getByRole('searchbox')).toBeVisible()
+  await expect(page.locator('.stage-title')).toHaveCount(0)
+  await page.getByRole('button', { name: /^Reproducir: / }).first().click()
+  await expect(player).toBeVisible()
 })
 
 test('opens without network after the first visit', async ({ page, context, browserName }) => {

@@ -7,6 +7,8 @@ export interface Library {
   favourites: Station[]
   recents: Station[]
   last: Station | undefined
+  /** The list the last station was chosen from, for previous and next. */
+  queue: Station[]
   country: string
   /** The listener chose the country. If not, it follows the phone. */
   ownCountry: boolean
@@ -24,9 +26,10 @@ export interface Library {
 // github.io is shared with other projects of the same owner: the prefix keeps them apart.
 const KEY = 'radiosat.library'
 const RECENTS = 50
+const QUEUE = 50
 
 const initial = ({ country, language }: Phone): Library => ({
-  favourites: [], recents: [], last: undefined, country, ownCountry: false, region: '', language, ownLanguage: false, appearance: 'dark', logos: true, live: true, look: 2,
+  favourites: [], recents: [], last: undefined, queue: [], country, ownCountry: false, region: '', language, ownLanguage: false, appearance: 'dark', logos: true, live: true, look: 2,
 })
 
 const isStation = (value: unknown): value is Station => {
@@ -53,6 +56,7 @@ export function parse(text: string | null, phone: Phone = readPhone()): Library 
     favourites: list(saved.favourites),
     recents: list(saved.recents).slice(0, RECENTS),
     last: isStation(saved.last) ? saved.last : undefined,
+    queue: list(saved.queue).slice(0, QUEUE),
     country: ownCountry ? country : phone.country,
     ownCountry,
     // A region belongs to its country.
@@ -116,6 +120,12 @@ export function moveFavourite(id: string, step: 1 | -1): void {
 
 export const remember = (station: Station): void =>
   update({ last: station, recents: [station, ...library.recents.filter((one) => one.id !== station.id)].slice(0, RECENTS) })
+
+/** Keeps a part of a long list, around the station that sounds. */
+export function keepQueue(queue: Station[], id: string): void {
+  const start = Math.max(0, queue.findIndex((one) => one.id === id) - QUEUE / 2)
+  update({ queue: queue.slice(start, start + QUEUE) })
+}
 
 export const clearRecents = (): void => update({ recents: [] })
 

@@ -235,4 +235,28 @@ describe('player', () => {
     audio.emit('ended'); audio.sound(12)
     expect(player.secondsHeard()).toBe(42)
   })
+
+  it('gives neighbours to a station that came alone, so the Lock Screen has previous and next', () => {
+    const favourites = [station('a'), station('b'), station('c')]
+    const player = make({ fallback: () => favourites })
+    player.restore(station('a'))
+    expect(player.canSkip).toBe(true)
+    player.play(station('x'))
+    player.skip(1); expect(player.snapshot().station?.id).toBe('a')
+    player.skip(1); expect(player.snapshot().station?.id).toBe('b')
+    player.skip(-1); player.skip(-1); expect(player.snapshot().station?.id).toBe('x')
+  })
+
+  it('keeps the saved list, and fills a lonely one when the stations arrive', () => {
+    let stations: Station[] = []
+    const player = make({ fallback: () => stations })
+    player.restore(station('a'), [station('z'), station('a')])
+    expect(player.snapshot().queue.map((one) => one.id)).toEqual(['z', 'a'])
+    const late = make({ fallback: () => stations })
+    late.restore(station('a'))
+    expect(late.canSkip).toBe(false)
+    stations = [station('b')]
+    late.refill()
+    expect(late.snapshot().queue.map((one) => one.id)).toEqual(['a', 'b'])
+  })
 })

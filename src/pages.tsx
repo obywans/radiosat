@@ -88,25 +88,28 @@ function Stage({ field, searching = false }: { field: ReactNode; searching?: boo
   const stage = useRef<HTMLElement>(null)
   // Its controls replace the small player while they are on screen.
   useEffect(() => {
+    if (compact) return
     const root = document.documentElement
     const observer = new IntersectionObserver(([entry]) => root.toggleAttribute('data-stage', !!entry?.isIntersecting), { rootMargin: '-45% 0px 0px' })
     observer.observe(stage.current!)
     return () => { observer.disconnect(); root.removeAttribute('data-stage') }
   }, [])
   useEffect(() => { document.title = 'RadioSat' }, [])
+  // In the installed app the player is a screen of its own: here only the stations.
+  const compact = searching || isStandalone()
   const point = world && station && locate(station, world)
   const active = isActive(status)
   const place = station && [station.city || station.region, countryName(station.country, language)].filter(Boolean).join(', ')
   return (
-    <section className={`stage ${searching ? 'searching' : ''}`} ref={stage}>
-      {!searching && <Globe world={world} shot={HORIZON} station={station} signal={signalOf(status)} />}
+    <section className={`stage ${compact ? 'searching' : ''}`} ref={stage}>
+      {!compact && <Globe world={world} shot={HORIZON} station={station} signal={signalOf(status)} />}
       <header className="stage-bar">
         <h1>RadioSat</h1>
         <LiveBadge />
         <a className="icon-button glass" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>
       </header>
       {field}
-      {!searching && <div className="stage-title">
+      {!compact && <div className="stage-title">
         {station ? (
           <>
             <p className={`eyebrow ${status === 'playing' ? 'on' : ''}`}>{text(status === 'playing' ? 'liveFrom' : active ? 'tuning' : 'lastSignal')} {place}</p>

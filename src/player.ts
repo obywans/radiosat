@@ -31,6 +31,8 @@ export interface PlayerOptions {
   findAddress?: (id: string) => Promise<string | undefined>
   isOnline?: () => boolean
   log?: (event: string, detail?: string) => void
+  /** Stations to move through when the chosen one came alone: without them iOS hides previous and next. */
+  fallback?: () => Station[]
 }
 
 const active = new Set<Status>(['connecting', 'playing', 'reconnecting', 'offline'])
@@ -52,6 +54,7 @@ export class Player {
   private readonly findAddress: ((id: string) => Promise<string | undefined>) | undefined
   private readonly isOnline: () => boolean
   private readonly log: (event: string, detail?: string) => void
+  private readonly fallback: () => Station[]
 
   private attempt = 0
   private hasPlayed = false
@@ -78,6 +81,7 @@ export class Player {
     this.findAddress = options.findAddress
     this.isOnline = options.isOnline ?? (() => navigator.onLine)
     this.log = options.log ?? (() => undefined)
+    this.fallback = options.fallback ?? (() => [])
     audio.addEventListener('playing', () => this.sounding())
     audio.addEventListener('timeupdate', () => this.progressed())
     audio.addEventListener('error', () => { if (!this.closed) this.recover(`error ${audio.error?.code ?? ''}`) })
@@ -110,7 +114,7 @@ export class Player {
     this.exhausted = false
     this.replacement = undefined
     this.wasInterrupted = false
-    this.set({ station, queue: queue.some((one) => one.id === station.id) ? queue : [station], status: 'connecting', title: '', since: 0 })
+    this.set({ station, queue: this.around(station, queue), status: 'connecting', title: '', since: 0 })
     this.open()
   }
 
@@ -136,8 +140,14 @@ export class Player {
   }
 
   /** Shows a station as chosen without sounding, for the start of the app. */
-  restore(station: Station): void {
-    if (!this.state.station) this.set({ station, queue: [station], status: 'paused', title: '' })
+  restore(station: Station, queue: Station[] = []): void {
+    if (!this.state.station) this.set({ station, queue: this.around(station, queue), status: 'paused', title: '' })
+  }
+
+  /** The stations of the fallback arrived after the choice. */
+  refill(): void {
+    const { station, queue } = this.state
+    if (station && queue.length < 2) this.set({ queue: this.around(station, []) })
   }
 
   setTitle(title: string): void {
@@ -172,6 +182,14 @@ export class Player {
   }
 
   // ---- Inside
+
+  /** The list the listener chose from. If it holds no other station, the fallback, fixed at this moment. */
+  private around(station: Station, queue: Station[]): Station[] {
+    const has = (list: Station[]) => list.some((one) => one.id === station.id)
+    if (queue.length > 1 && has(queue)) return queue
+    const other = this.fallback()
+    return has(other) ? other : [station, ...other]
+  }
 
   private pausedAt = 0
   private pausedByIOS = false

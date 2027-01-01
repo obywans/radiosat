@@ -1,19 +1,35 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { lockScreenImages } from './artwork'
-import { currentAddress } from './catalog'
+import { currentAddress, details, loadHome, loadIndex, search } from './catalog'
 import { isStandalone, record, watchBackground } from './diagnostics'
 import { translate, type Text } from './i18n'
-import { followPhone, getLibrary, remember, subscribeLibrary } from './library'
+import { followPhone, getLibrary, keepQueue, remember, subscribeLibrary } from './library'
 import { LiveCount } from './live'
 import { connectSystem } from './media'
 import { watchTitles } from './metadata'
 import { Player, isActive } from './player'
+import type { Station } from './types'
+
+/** National stations, for previous and next when there are no favourites or recent ones. */
+let stations: Station[] = []
+
+async function loadStations(): Promise<void> {
+  const { country } = getLibrary()
+  stations = country === 'ES' ? (await loadHome()).networks : await details(search((await loadIndex()).rows, { country }, country).slice(0, 20))
+  player.refill()
+}
+
+function neighbours(): Station[] {
+  const { favourites, recents } = getLibrary()
+  return [favourites, recents].find((list) => list.length > 1) ?? stations
+}
 
 /** The audio element is not in the page: no screen change can stop it. */
 export const audio = new Audio()
 export const player = new Player(audio, {
   log: record,
   findAddress: currentAddress,
+  fallback: neighbours,
   // Chrome 161 fills more than 30 s of buffer before it starts a live MP3.
   connectLimit: /Chrome\//.test(navigator.userAgent) ? 50_000 : 20_000,
 })
@@ -23,9 +39,18 @@ const live = new LiveCount(import.meta.env.VITE_LIVE_URL, () =>
   getLibrary().live && navigator.onLine && (document.visibilityState === 'visible' || isActive(player.snapshot().status)))
 
 export function startServices(): void {
-  player.onStarted = remember
-  const { last } = getLibrary()
-  if (last) player.restore(last)
+  const { last, queue } = getLibrary()
+  if (last) player.restore(last, queue)
+  void loadStations().catch(() => undefined)
+  // The list is saved when the station sounds, also after previous or next.
+  let kept: [string, Station[]] | undefined
+  player.subscribe(() => {
+    const { station, status, queue } = player.snapshot()
+    if (!station || status !== 'playing' || (kept?.[0] === station.id && kept[1] === queue)) return
+    kept = [station.id, queue]
+    remember(station)
+    keepQueue(queue, station.id)
+  })
   connectSystem(player, (station) => lockScreenImages(station, getLibrary().logos))
   watchTitles(player, audio)
   watchBackground(() => player.secondsHeard(), () => player.snapshot().status)
@@ -61,15 +86,34 @@ export function parseRoute(hash: string): Route {
 
 export const href = (...parts: string[]): string => `#/${parts.map(encodeURIComponent).join('/')}`
 
+// The installed app is a radio: it opens on the player.
+if (typeof location === 'object' && isStandalone() && getLibrary().last && /^(#\/?)?$/.test(location.hash)) history.replaceState(null, '', href('player'))
+
+/** Goes to the player after a choice in a list, in the installed app. */
+export function showPlayer(): void {
+  if (isStandalone()) location.hash = href('player')
+}
+
 let route = parseRoute(location.hash)
 let depth = 0
 const readRoute = () => route
 const watchRoute = (listener: () => void) => {
-  const change = () => { route = parseRoute(location.hash); depth++; listener() }
+  const change = () => {
+    route = parseRoute(location.hash)
+    if (route[0] !== 'player') below = location.hash || '#/'
+    depth++
+    listener()
+  }
   addEventListener('hashchange', change)
   return () => removeEventListener('hashchange', change)
 }
 export const useRoute = (): Route => useSyncExternalStore(watchRoute, readRoute)
+
+/** The last screen below the player. */
+let below = '#/'
+
+/** Leaves the player. It does not use the history: a swipe back can leave nothing behind. */
+export function showStations(): void { location.hash = below }
 
 export function goBack(): void {
   if (depth > 0) history.back()
