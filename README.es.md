@@ -12,7 +12,7 @@ No tiene anuncios, cuenta, pagos ni rastreo. La publicidad que emite cada emisor
 
 1. Abre la dirección en Safari.
 2. Toca Compartir. Si no lo ves, toca antes el botón de menú que está junto a la dirección.
-3. Toca «Ver más» y elige «Añadir a pantalla de inicio».
+3. Baja y toca «Añadir a pantalla de inicio». Si no está, toca «Ver más» o «Editar acciones».
 4. Deja activado «Abrir como app web» y toca «Añadir».
 5. Abre RadioSat desde su icono y añade allí tus favoritas. La app instalada no comparte datos con Safari.
 

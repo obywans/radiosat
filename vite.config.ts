@@ -7,6 +7,9 @@ import { defineConfig, type Plugin } from 'vite'
 /** Path of the project site on GitHub Pages. */
 const base = process.env.BASE_PATH ?? '/radiosat/'
 
+// Public address of the live counter (code in live/). The page needs it at build time, in its security policy too.
+const LIVE = (process.env.VITE_LIVE_URL ||= 'wss://radiosat-live.pages.dev')
+
 /** Writes sw.js with the exact list of files of this build. */
 function serviceWorker(): Plugin {
   return {
@@ -14,6 +17,8 @@ function serviceWorker(): Plugin {
     apply: 'build',
     closeBundle() {
       const dist = join(import.meta.dirname, 'dist')
+      // A policy without the address blocks the counter without any visible error.
+      if (!readFileSync(join(dist, 'index.html'), 'utf8').includes(`connect-src 'self' https: ${LIVE};`)) throw new Error('index.html: the policy does not allow the live counter')
       const files = (readdirSync(dist, { recursive: true, withFileTypes: true }))
         .filter((entry) => entry.isFile())
         .map((entry) => relative(dist, join(entry.parentPath, entry.name)))

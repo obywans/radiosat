@@ -18,8 +18,8 @@ export const player = new Player(audio, {
   connectLimit: /Chrome\//.test(navigator.userAgent) ? 50_000 : 20_000,
 })
 
-/** Public address of the live counter. Its code is in live/. The browser tests use another one. */
-const live = new LiveCount(import.meta.env.VITE_LIVE_URL || 'wss://radiosat-live.pages.dev', () =>
+/** The address comes from vite.config.ts. The browser tests use another one. */
+const live = new LiveCount(import.meta.env.VITE_LIVE_URL, () =>
   getLibrary().live && navigator.onLine && (document.visibilityState === 'visible' || isActive(player.snapshot().status)))
 
 export function startServices(): void {

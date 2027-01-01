@@ -12,7 +12,7 @@ It has no ads, no account, no payments and no tracking. The advertising that a s
 
 1. Open the address in Safari.
 2. Tap Share. If you do not see it, first tap the menu button next to the address.
-3. Tap "View More" and choose "Add to Home Screen".
+3. Scroll down and tap "Add to Home Screen". If it is missing, tap "View More" or "Edit Actions".
 4. Leave "Open as Web App" on and tap "Add".
 5. Open RadioSat from its icon and add your favourites there. The installed app does not share data with Safari.
 
