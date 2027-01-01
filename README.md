@@ -20,7 +20,7 @@ The app does not expire after 7 days, because it has no signature. It depends on
 
 ## What it includes
 
-- 14,807 stations from 223 countries or territories, 1,564 of them in Spain. All of them played in WebKit, the engine of Safari, on 30 December 2026.
+- 14,685 stations from 223 countries or territories, 1,554 of them in Spain. They were checked in WebKit, the engine of Safari, on 1 January 2027. A few that are blocked in the country of the check keep their result of 30 December 2026.
 - Search by name, city, country, language and genre.
 - Favourites in your own order, recent stations and the last station.
 - Automatic reconnection. If the address of a station changes, the app asks Radio Browser for the new one.

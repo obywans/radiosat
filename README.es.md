@@ -20,7 +20,7 @@ La app no caduca a los 7 días porque no lleva firma. Depende de que esta págin
 
 ## Qué incluye
 
-- 14.807 emisoras de 223 países o territorios, 1.564 de ellas en España. Todas sonaron en WebKit, el motor de Safari, el 30 de diciembre de 2026.
+- 14.685 emisoras de 223 países o territorios, 1.554 de ellas en España. Se comprobaron en WebKit, el motor de Safari, el 1 de enero de 2027. Unas pocas, bloqueadas en el país de la comprobación, conservan el resultado del 30 de diciembre de 2026.
 - Búsqueda por nombre, ciudad, país, idioma y género.
 - Favoritas con orden propio, emisoras recientes y última emisora.
 - Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
