@@ -163,7 +163,10 @@ h2 { font-family: Archivo, system-ui, sans-serif; font-size: 1.3rem; font-weight
 @keyframes open { from { transform: scaleY(1); } }
 .player > header { display: flex; align-items: center; gap: 6px; padding: 0 10px 6px; border-bottom: 1px solid #ffffff22; } .player header h1 { flex: 1; min-width: 0; overflow: hidden; font-size: 1.25rem; white-space: nowrap; text-overflow: ellipsis; animation: none; }
 .player-body { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 520px; min-height: 0; margin: 0 auto; padding: 12px 20px 0; text-align: center; }
-.player-art { display: grid; flex: 1; place-items: center; width: 100%; min-height: 90px; container-type: size; } .player-art .artwork { width: min(100cqw, 100cqh); }
+.player-art { display: grid; flex: 1; place-items: center; width: 100%; min-height: 90px; container-type: size; } .player-art .earbuds { width: 100cqw; height: min(100cqh, 100cqw * 620 / 1160); border-radius: 20px; background: #000; }
+.earbuds .waves { transform-origin: 0 327px; } .earbuds.on .waves { animation: wave 1.3s ease-in-out infinite; }
+@keyframes wave { 0%, 100% { transform: scaleY(1); } 15% { transform: scaleY(0.45); } 30% { transform: scaleY(1.15); } 50% { transform: scaleY(0.65); } 65% { transform: scaleY(1.3); } 82% { transform: scaleY(0.55); } }
+@media (prefers-reduced-motion: reduce) { .earbuds.on .waves { animation: none; } }
 .tuner { width: 100%; } .tuner .select { display: flex; width: 100%; min-height: 48px; border: 1px solid #ffffff55; border-radius: 24px; background: none; } .tuner .select select { flex: 1; width: 100%; max-width: none; min-width: 0; padding: 0 44px 0 20px; background: transparent; color: var(--ink); } .tuner .select svg { right: 20px; color: var(--ink); }
 .player-keys { display: flex; justify-content: center; gap: 14px; } .player-keys > * { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #ffffff55; border-radius: 50%; }
 .player .controls .play { width: 96px; height: 88px; background: none; color: var(--ink); } .player .bars { flex: none; }

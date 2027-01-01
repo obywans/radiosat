@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { audio, href, player, showStations, usePlayer, useText } from './app'
+import { Earbuds } from './Earbuds'
 import { Icon } from './icons'
 import { Artwork, Bars, Select, Star } from './parts'
 import { isActive } from './player'
@@ -69,7 +70,7 @@ export function FullPlayer() {
         <a className="icon-button" href={href('search')} aria-label={text('search')}><Icon name="search" size={30} /></a>
       </header>
       <div className="player-body">
-        <div className="player-art"><Artwork station={station} size="large" /></div>
+        <div className="player-art"><Earbuds playing={status === 'playing'} /></div>
         <p className="song" aria-live="polite">{title}</p>
         <p className={`status ${status}`} role="status">{status === 'playing' && <Bars />}{text(status)}</p>
         <div className="tuner">
