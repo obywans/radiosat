@@ -20,6 +20,7 @@ As on any web page, each server that you connect to sees your IP address.
 - **The website of each station** delivers its logo when the logo appears on the screen. The catalogue does not include the logos that set cookies on 30 December 2026. You can turn off all logos in Settings, "Show logos".
 - **The server of the station**, in some cases, gives the title of the song.
 - **Radio Browser** receives the words of your search only if you tap "Search the full directory". It also receives the identifier of a station that fails, to find its address; if there is no other, it also receives its name and country.
+- **WhatsApp, Telegram or the website of the station** open only if you tap "Chat".
 
 The app does not send the address of its page to any of them.
 

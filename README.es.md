@@ -25,6 +25,7 @@ La app no caduca a los 7 días porque no lleva firma. Depende de que esta págin
 - Favoritas con orden propio, emisoras recientes y última emisora.
 - Seis emisoras fijas en el reproductor y apagado automático.
 - Copia de las favoritas en un archivo.
+- Botón de chat cuando la emisora publica en su web un WhatsApp, un Telegram o un chat.
 - Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
 - Controles en la pantalla bloqueada y AirPlay, donde iOS los permite.
 - Aspecto claro y oscuro.

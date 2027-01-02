@@ -185,6 +185,12 @@ export async function details(rows: Row[]): Promise<Station[]> {
   }))
 }
 
+/** The WhatsApp, Telegram or web chat that a station shows on its website. */
+export const chatOf = async (id: string): Promise<string | undefined> => {
+  const chat = (await load<Record<string, string>>('chats.json'))[id]
+  return chat?.startsWith('https://') ? chat : undefined
+}
+
 /** The most played stations of a country, without loading the whole index. */
 export const loadPopular = async (country: string): Promise<Station[]> =>
   (await load<Packed[]>(`c/${country}-0.json`)).slice(0, 20).map((packed) => unpack(country, packed))

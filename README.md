@@ -25,6 +25,7 @@ The app does not expire after 7 days, because it has no signature. It depends on
 - Favourites in your own order, recent stations and the last station.
 - Six fixed stations on the player and a sleep timer.
 - A copy of your favourites in a file.
+- A chat button when the station shows a WhatsApp, Telegram or web chat on its website.
 - Automatic reconnection. If the address of a station changes, the app asks Radio Browser for the new one.
 - Controls on the lock screen and AirPlay, where iOS allows them.
 - Light and dark appearance.

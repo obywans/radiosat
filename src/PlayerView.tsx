@@ -1,3 +1,4 @@
+import { chatOf } from './catalog'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { audio, href, player, showStations, useLibrary, usePlayer, useText } from './app'
 import { getSleep, setSleep, subscribeSleep } from './clock'
@@ -72,6 +73,13 @@ function Presets({ current }: { current: Station }) {
 
 const time = (when: number) => new Date(when).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
+function ChatKey({ id }: { id: string }) {
+  const [found, setFound] = useState<{ id: string; chat: string | undefined }>()
+  useEffect(() => { void chatOf(id).then((chat) => setFound({ id, chat })).catch(() => undefined) }, [id])
+  if (found?.id !== id || !found.chat) return null
+  return <a href={found.chat} target="_blank" rel="noreferrer" aria-label="Chat"><Icon name="chat" /></a>
+}
+
 function SleepPanel() {
   const text = useText()
   const sleepAt = useSyncExternalStore(subscribeSleep, getSleep)
@@ -134,6 +142,7 @@ export function FullPlayer() {
         </div>
         <nav className="player-keys">
           {airplay && <button onClick={() => (audio as AirPlayAudio).webkitShowPlaybackTargetPicker?.()} aria-label={text('airplay')}><Icon name="airplay" /></button>}
+          <ChatKey id={station.id} />
           <button onClick={() => setClock(!clock)} aria-expanded={clock} className={sleepAt ? 'on' : ''} aria-label={text('sleep')}><Icon name="clock" /></button>
           {keys.map(([name, icon]) => <a key={name} href={href(name)} aria-label={text(name)}><Icon name={icon} /></a>)}
         </nav>

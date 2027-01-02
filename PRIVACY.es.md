@@ -18,6 +18,7 @@ Como en cualquier web, cada servidor al que te conectas ve tu dirección IP.
 - **El contador en directo** mantiene una conexión con un servidor propio en Cloudflare mientras la app está en pantalla o suena. No recibe quién eres ni qué escuchas, y no guarda un historial. Cloudflare ve tu dirección IP y aplica su [política de privacidad](https://www.cloudflare.com/privacypolicy/). Puedes quitarlo en Ajustes, «Contador en directo».
 - **La emisora que escuchas** recibe la petición de su audio. Algunas emisoras tienen sus propias condiciones y su propia publicidad en antena.
 - **La web de cada emisora** entrega su logotipo cuando aparece en pantalla. El catálogo no incluye los logotipos que ponían cookies el 30 de diciembre de 2026. Puedes evitar todos en Ajustes, «Mostrar logotipos».
+- **WhatsApp, Telegram o la web de la emisora** se abren solo si tocas el botón «Chat».
 - **El servidor de la emisora**, en algunos casos, informa del título de la canción.
 - **Radio Browser** recibe las palabras de tu búsqueda solo si tocas «Buscar en el directorio completo». También recibe el identificador de una emisora cuando falla, para encontrar su dirección; si no hay otra, recibe además su nombre y su país.
 
