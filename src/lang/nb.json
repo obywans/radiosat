@@ -138,5 +138,9 @@
   "sleep": "Slå av om",
   "backupSave": "Lagre en kopi av favoritter",
   "backupLoad": "Gjenopprett en kopi",
-  "backupFailed": "Filen er ikke en RadioSat-kopi."
+  "backupFailed": "Filen er ikke en RadioSat-kopi.",
+  "exit": "Avslutt",
+  "offTitle": "Radio av",
+  "offHint": "Sveip opp fra nederste kant for å lukke appen.",
+  "offBack": "Slå på"
 }

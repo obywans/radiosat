@@ -102,6 +102,16 @@ export function FullPlayer() {
   }, [])
   useEffect(() => { if (!station) location.replace('#/') }, [station])
   if (!station) return null
+  // After "Exit". A station shown at the start of the app is "paused", never "idle".
+  if (status === 'idle') {
+    return (
+      <div className="player off" ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label={text('player')}>
+        <h1>{text('offTitle')}</h1>
+        <p>{text('offHint')}</p>
+        <button className="pill strong" onClick={() => player.resume()}>{text('offBack')}</button>
+      </div>
+    )
+  }
   const active = isActive(status)
   const label = (one: Station) => [one.name, one.bitrate ? `${one.bitrate} kbps` : ''].filter(Boolean).join(' - ')
   const keys = [['favourites', 'star'], ['recents', 'recents'], ['explore', 'explore'], ['settings', 'settings']] as const
@@ -111,7 +121,7 @@ export function FullPlayer() {
         <button className="icon-button" onClick={showStations} aria-label={text('listenHere')}><Icon name="down" /></button>
         <h1>{station.name}</h1>
         <Star station={station} heart />
-        <a className="icon-button" href={href('search')} aria-label={text('search')}><Icon name="search" size={30} /></a>
+        <button className="pill exit" onClick={() => { setSleep(0); player.off() }}>{text('exit')}</button>
       </header>
       <div className="player-body">
         <div className="player-art"><Earbuds playing={status === 'playing'} /></div>

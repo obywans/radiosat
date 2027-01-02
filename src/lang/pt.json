@@ -138,5 +138,9 @@
   "sleep": "Desligar em",
   "backupSave": "Guardar cópia dos favoritos",
   "backupLoad": "Recuperar cópia",
-  "backupFailed": "Esse ficheiro não é uma cópia do RadioSat."
+  "backupFailed": "Esse ficheiro não é uma cópia do RadioSat.",
+  "exit": "Sair",
+  "offTitle": "Rádio desligado",
+  "offHint": "Para fechar a app, deslize para cima a partir da margem inferior.",
+  "offBack": "Ligar"
 }

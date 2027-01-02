@@ -138,5 +138,9 @@
   "sleep": "Arrêt dans",
   "backupSave": "Sauvegarder les favoris",
   "backupLoad": "Restaurer une copie",
-  "backupFailed": "Ce fichier n’est pas une copie RadioSat."
+  "backupFailed": "Ce fichier n’est pas une copie RadioSat.",
+  "exit": "Quitter",
+  "offTitle": "Radio éteinte",
+  "offHint": "Pour fermer l’application, balayez vers le haut depuis le bas.",
+  "offBack": "Allumer"
 }

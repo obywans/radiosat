@@ -138,5 +138,9 @@
   "sleep": "Wyłącz za",
   "backupSave": "Zapisz kopię ulubionych",
   "backupLoad": "Przywróć kopię",
-  "backupFailed": "Ten plik nie jest kopią RadioSat."
+  "backupFailed": "Ten plik nie jest kopią RadioSat.",
+  "exit": "Wyjdź",
+  "offTitle": "Radio wyłączone",
+  "offHint": "Aby zamknąć aplikację, przesuń palcem w górę od dolnej krawędzi.",
+  "offBack": "Włącz"
 }

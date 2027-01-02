@@ -172,6 +172,8 @@ h2 { font-family: Archivo, system-ui, sans-serif; font-size: 1.3rem; font-weight
 .presets button { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border: 1px solid #ffffff44; border-radius: 12px; overflow: hidden; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .presets button.on { border: 2px solid var(--accent); } .presets .artwork { width: 100%; height: 100%; border-radius: 0; pointer-events: none; } .presets span { padding: 2px; font-size: 0.65rem; line-height: 1.15; overflow: hidden; overflow-wrap: anywhere; }
 .presets b { font-size: 1.4rem; color: var(--soft); }
+.pill.exit { border: 1px solid #ffffff88; background: none; color: var(--ink); text-transform: uppercase; flex: none; }
+.player.off { align-items: center; justify-content: center; gap: 18px; padding: 32px; text-align: center; }
 .clock .pill { border: 1px solid #ffffff55; background: none; color: var(--ink); }
 .clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 label.line.file { position: relative; cursor: pointer; } label.line.file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; } label.line.file:focus-within { outline: 2px solid var(--accent); }

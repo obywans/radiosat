@@ -44,6 +44,12 @@ export function connectSystem(player: Player, artwork: (station: Station) => Med
   const update = () => {
     const { station, status, title } = player.snapshot()
     if (!station) return
+    if (status === 'idle') {
+      media.metadata = null
+      media.playbackState = 'none'
+      shown = ''
+      return
+    }
     const key = `${station.id}|${title}`
     if (key !== shown) {
       shown = key

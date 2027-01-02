@@ -30,8 +30,7 @@ const es = {
   privacy: 'Privacidad', code: 'Código fuente', website: 'Web de la emisora', checked: 'Catálogo comprobado el {0}', skip: 'Ir al contenido', live: 'Sonando',
   save: 'Guardar preferencias', saved: 'Preferencias guardadas', unsaved: 'Tienes cambios sin guardar.', autoPhone: 'Automático: {0}', autoHint: 'Automático sigue el idioma y la zona horaria del teléfono.',
   presetHint: 'Toca + para guardar. Mantén pulsado para cambiar.', sleep: 'Apagar en', backupSave: 'Guardar copia de favoritas', backupLoad: 'Recuperar copia', backupFailed: 'Ese archivo no es una copia de RadioSat.',
-  /** Letters of north, south, east and west. */
-  compass: 'NSEO',
+  exit: 'Salir', offTitle: 'Radio apagada', offHint: 'Para cerrar la app, desliza hacia arriba desde el borde inferior.', offBack: 'Encender', compass: 'NSEO',
 }
 
 const en: typeof es = {
@@ -62,7 +61,7 @@ const en: typeof es = {
   privacy: 'Privacy', code: 'Source code', website: 'Station website', checked: 'Catalogue checked on {0}', skip: 'Skip to content', live: 'Playing',
   save: 'Save preferences', saved: 'Preferences saved', unsaved: 'You have unsaved changes.', autoPhone: 'Automatic: {0}', autoHint: 'Automatic follows the language and time zone of the phone.',
   presetHint: 'Tap + to save. Hold to replace.', sleep: 'Stop in', backupSave: 'Save a copy of favourites', backupLoad: 'Restore a copy', backupFailed: 'That file is not a RadioSat copy.',
-  compass: 'NSEW',
+  exit: 'Exit', offTitle: 'Radio off', offHint: 'To close the app, swipe up from the bottom edge.', offBack: 'Turn on', compass: 'NSEW',
 }
 
 /** Spanish and English travel with the app. The others load when they are needed. */

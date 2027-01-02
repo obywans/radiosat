@@ -138,5 +138,9 @@
   "sleep": "Opreste in",
   "backupSave": "Salveaza o copie a favoritelor",
   "backupLoad": "Restaureaza o copie",
-  "backupFailed": "Fisierul nu este o copie RadioSat."
+  "backupFailed": "Fisierul nu este o copie RadioSat.",
+  "exit": "Iesire",
+  "offTitle": "Radio oprit",
+  "offHint": "Pentru a inchide aplicatia, gliseaza in sus de la marginea de jos.",
+  "offBack": "Porneste"
 }

@@ -130,6 +130,15 @@ export class Player {
     this.halt('paused')
   }
 
+  /** "Exit": silence, and nothing left on the Lock Screen. iOS does not let a web app close its window. */
+  off(): void {
+    this.wasInterrupted = false
+    this.closed = true
+    this.halt('idle')
+    this.audio.removeAttribute('src')
+    this.audio.load()
+  }
+
   toggle(): void { isActive(this.state.status) ? this.pause() : this.resume() }
 
   get canSkip(): boolean { return this.state.queue.length > 1 }

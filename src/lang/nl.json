@@ -138,5 +138,9 @@
   "sleep": "Uit over",
   "backupSave": "Kopie van favorieten bewaren",
   "backupLoad": "Kopie terugzetten",
-  "backupFailed": "Dit bestand is geen RadioSat-kopie."
+  "backupFailed": "Dit bestand is geen RadioSat-kopie.",
+  "exit": "Stoppen",
+  "offTitle": "Radio uit",
+  "offHint": "Veeg vanaf de onderrand omhoog om de app te sluiten.",
+  "offBack": "Aanzetten"
 }

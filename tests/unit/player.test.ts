@@ -15,6 +15,8 @@ class FakeAudio extends EventTarget {
   answer: () => Promise<void> = () => Promise.resolve()
   play() { this.opened.push(this.src); this.currentTime = 0; return this.answer() }
   pause() { this.emit('pause') }
+  load() {}
+  removeAttribute() { this.src = '' }
   emit(name: string) { this.dispatchEvent(new Event(name)) }
   sound(seconds = 1) { this.emit('playing'); this.currentTime += seconds; this.emit('timeupdate') }
 }
@@ -259,5 +261,15 @@ describe('player', () => {
     stations = [station('b')]
     late.refill()
     expect(late.snapshot().queue.map((one) => one.id)).toEqual(['a', 'b'])
+  })
+
+  it('goes silent and empty with exit, and starts again with one touch', () => {
+    const player = make()
+    player.play(station('a')); audio.sound()
+    player.off()
+    expect(status(player)).toBe('idle')
+    expect(audio.src).toBe('')
+    player.resume()
+    expect(status(player)).toBe('connecting')
   })
 })
