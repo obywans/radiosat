@@ -4,6 +4,8 @@ export type Status =
   | 'idle' | 'connecting' | 'playing' | 'reconnecting' | 'offline' | 'paused'
   /** iOS asks for a touch before it lets the page sound again. */
   | 'blocked'
+  /** Silent, waiting for the hour of the alarm. */
+  | 'standby'
   | 'failed'
 
 export interface Snapshot {
@@ -71,6 +73,9 @@ export class Player {
   private lastProgress = 0
   private heard = 0
   private wasInterrupted = false
+  private cuts: number[] = []
+  /** Address of a silent sound. While it is set, a pause keeps the page alive with it. */
+  private silence = ''
 
   constructor(private readonly audio: HTMLAudioElement, options: PlayerOptions = {}) {
     this.delays = options.delays ?? [0, 1000, 2000, 4000, 8000, 15000]
@@ -108,6 +113,8 @@ export class Player {
 
   /** Must run inside the touch of the listener: iOS checks it. */
   play(station: Station, queue: Station[] = []): void {
+    this.audio.loop = false
+    this.cuts = []
     this.attempt = 0
     this.hasPlayed = false
     this.lookup = 'none'
@@ -125,7 +132,27 @@ export class Player {
 
   pause(): void {
     this.wasInterrupted = false
-    this.halt('paused')
+    if (this.silence) this.standby(this.silence)
+    else this.halt('paused')
+  }
+
+  /** Waits for the alarm. Must run inside a touch the first time. */
+  standby(sound: string, ringing = false): void {
+    // After the alarm has rung, a pause must stop it.
+    this.silence = ringing ? '' : sound
+    this.halt('standby')
+    this.audio.loop = true
+    this.audio.src = sound
+    void this.audio.play().catch(() => this.log('standby blocked'))
+  }
+
+  /** The alarm is off. */
+  release(): void {
+    this.silence = ''
+    if (this.state.status === 'standby') {
+      this.audio.loop = false
+      this.halt('paused')
+    }
   }
 
   toggle(): void { isActive(this.state.status) ? this.pause() : this.resume() }
@@ -273,12 +300,13 @@ export class Player {
     clearTimeout(this.retry)
     this.lastProgress = Date.now()
     const now = Date.now()
+    this.cuts = [...this.cuts.filter((when) => now - when < 300_000), now]
     this.outageStart ||= now
     if (!this.isOnline()) return this.set({ status: 'offline', title: '' })
 
     this.attempt++
     const finished = this.hasPlayed ? now - this.outageStart >= this.outageLimit : this.attempt >= this.firstAttempts
-    if (this.findAddress && this.lookup === 'none' && (finished || this.attempt === 2)) {
+    if (this.findAddress && this.lookup === 'none' && (finished || this.attempt === 2 || this.cuts.length >= 3)) {
       this.lookup = 'asking'
       void this.tryNewAddress()
     }

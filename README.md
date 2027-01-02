@@ -23,6 +23,8 @@ The app does not expire after 7 days, because it has no signature. It depends on
 - 45,756 stations from 227 countries or territories, 1,958 of them in Spain. Europe, Asia and Africa were checked again in WebKit, the engine of Safari, on 2 January 2027. Of a station with several streams, the one with the highest quality stays.
 - Search by name, city, country, language and genre.
 - Favourites in your own order, recent stations and the last station.
+- Six fixed stations on the player, sleep timer and alarm. The alarm rings only while the app stays open.
+- A copy of your favourites in a file.
 - Automatic reconnection. If the address of a station changes, the app asks Radio Browser for the new one.
 - Controls on the lock screen and AirPlay, where iOS allows them.
 - Light and dark appearance.

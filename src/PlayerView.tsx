@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { audio, href, player, showStations, usePlayer, useText } from './app'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { audio, href, player, showStations, useLibrary, usePlayer, useText } from './app'
+import { clearAlarm, getClock, setAlarm, setSleep, subscribeClock } from './clock'
 import { Earbuds } from './Earbuds'
 import { Icon } from './icons'
+import { setPreset } from './library'
 import { Artwork, Bars, Select, Star } from './parts'
 import { isActive } from './player'
 import type { Station } from './types'
@@ -42,11 +44,63 @@ export function MiniPlayer() {
   )
 }
 
+/** Touch: play the station of this key, or keep the current one in an empty key. Hold: replace it. */
+function Presets({ current }: { current: Station }) {
+  const text = useText()
+  const { presets } = useLibrary()
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const held = useRef(false)
+  const release = () => clearTimeout(hold.current)
+  return (
+    <div className="presets" role="group" aria-label={text('presetHint')}>
+      {presets.map((station, slot) => (
+        <button key={slot} className={station?.id === current.id ? 'on' : ''} title={text('presetHint')}
+          aria-label={`${slot + 1}: ${station?.name ?? text('presetHint')}`}
+          onPointerDown={() => { held.current = false; hold.current = setTimeout(() => { held.current = true; setPreset(slot, current) }, 700) }}
+          onPointerUp={release} onPointerLeave={release} onPointerCancel={release} onContextMenu={(event) => event.preventDefault()}
+          onClick={() => {
+            if (held.current) return
+            if (!station) return setPreset(slot, current)
+            player.play(station, presets.filter((one) => one !== null))
+          }}>
+          {station ? <Artwork station={station} size="small" /> : <b aria-hidden="true">+</b>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const time = (when: number) => new Date(when).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+function ClockPanel() {
+  const text = useText()
+  const { sleepAt, alarmAt } = useSyncExternalStore(subscribeClock, getClock)
+  const [hour, setHour] = useState(() => localStorage.getItem('radiosat.alarm') ?? '07:30')
+  return (
+    <div className="clock">
+      <div className="clock-line" role="group" aria-label={text('sleep')}>
+        <span>{text('sleep')}{sleepAt ? ` ${time(sleepAt)}` : ''}</span>
+        {[15, 30, 60].map((minutes) => <button key={minutes} className="pill" onClick={() => setSleep(minutes)}>{minutes} min</button>)}
+        {sleepAt > 0 && <button className="pill" onClick={() => setSleep(0)} aria-label={text('clear')}><Icon name="clear" size={18} /></button>}
+      </div>
+      <div className="clock-line">
+        <label><span>{text('alarm')}{alarmAt ? ` ${time(alarmAt)}` : ''}</span>
+          <input type="time" value={hour} onChange={(event) => { setHour(event.target.value); localStorage.setItem('radiosat.alarm', event.target.value) }} />
+        </label>
+        {alarmAt ? <button className="pill strong" onClick={clearAlarm}>{text('alarmOff')}</button> : <button className="pill strong" onClick={() => hour && setAlarm(hour)}>{text('alarmOn')}</button>}
+      </div>
+      <p>{text('alarmHint')}</p>
+    </div>
+  )
+}
+
 /** A radio set: the name, the picture, the dial and the three keys. */
 export function FullPlayer() {
   const text = useText()
   const { station, status, title, queue } = usePlayer()
   const airplay = useAirPlay()
+  const { sleepAt, alarmAt } = useSyncExternalStore(subscribeClock, getClock)
+  const [clock, setClock] = useState(false)
   const [volume, setVolume] = useState(audio.volume)
   const dialog = useRef<HTMLDivElement>(null)
   // The focus goes to the screen: on a button it would draw a ring at every start.
@@ -73,12 +127,14 @@ export function FullPlayer() {
         <div className="player-art"><Earbuds playing={status === 'playing'} /></div>
         <p className="song" aria-live="polite">{title}</p>
         <p className={`status ${status}`} role="status">{status === 'playing' && <Bars />}{text(status)}</p>
+        {clock ? <ClockPanel /> : <Presets current={station} />}
         <div className="tuner">
           <Select label={text('listenHere')} value={station.id} options={queue.map((one): [string, string] => [one.id, label(one)])}
             onChange={(id) => { const one = queue.find((other) => other.id === id); if (one) player.play(one, queue) }} />
         </div>
         <nav className="player-keys">
           {airplay && <button onClick={() => (audio as AirPlayAudio).webkitShowPlaybackTargetPicker?.()} aria-label={text('airplay')}><Icon name="airplay" /></button>}
+          <button onClick={() => setClock(!clock)} aria-expanded={clock} className={sleepAt || alarmAt ? 'on' : ''} aria-label={`${text('sleep')}, ${text('alarm')}`}><Icon name="clock" /></button>
           {keys.map(([name, icon]) => <a key={name} href={href(name)} aria-label={text(name)}><Icon name={icon} /></a>)}
         </nav>
         <div className="controls">

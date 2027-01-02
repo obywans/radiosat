@@ -1,4 +1,5 @@
 import { player } from './app'
+import { getClock } from './clock'
 import { isActive } from './player'
 
 /**
@@ -10,7 +11,7 @@ export function followVersions(url: string): void {
   const updating = worker.controller !== null
   let waiting = false
   const apply = () => {
-    if (waiting && document.visibilityState === 'visible' && !isActive(player.snapshot().status)) location.reload()
+    if (waiting && document.visibilityState === 'visible' && !isActive(player.snapshot().status) && player.snapshot().status !== 'standby' && !getClock().sleepAt) location.reload()
   }
   worker.addEventListener('controllerchange', () => { waiting = updating; apply() })
   player.subscribe(apply)

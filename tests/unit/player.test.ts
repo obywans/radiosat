@@ -9,6 +9,7 @@ class FakeAudio extends EventTarget {
   src = ''
   currentTime = 0
   ended = false
+  loop = false
   error: { code: number } | null = null
   opened: string[] = []
   answer: () => Promise<void> = () => Promise.resolve()
@@ -258,5 +259,28 @@ describe('player', () => {
     stations = [station('b')]
     late.refill()
     expect(late.snapshot().queue.map((one) => one.id)).toEqual(['a', 'b'])
+  })
+
+  it('waits in silence for the alarm, and a pause goes back to waiting', () => {
+    const player = make()
+    player.play(station('a')); audio.sound()
+    player.standby('blob:silence')
+    expect(status(player)).toBe('standby')
+    expect(audio.src).toBe('blob:silence')
+    expect(audio.loop).toBe(true)
+    player.resume(); audio.sound()
+    expect(audio.loop).toBe(false)
+    player.pause()
+    expect(status(player)).toBe('standby')
+    player.release()
+    expect(status(player)).toBe('paused')
+  })
+
+  it('stops the beeps of the alarm with a pause', () => {
+    const player = make()
+    player.restore(station('a'))
+    player.standby('blob:beeps', true)
+    player.pause()
+    expect(status(player)).toBe('paused')
   })
 })

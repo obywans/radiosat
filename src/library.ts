@@ -7,6 +7,10 @@ export interface Library {
   favourites: Station[]
   recents: Station[]
   last: Station | undefined
+  /** Six fixed places of the player, like the keys of a car radio. */
+  presets: (Station | null)[]
+  /** Date of the catalogue the saved stations come from. */
+  catalogue: string
   /** The list the last station was chosen from, for previous and next. */
   queue: Station[]
   country: string
@@ -29,12 +33,18 @@ const RECENTS = 50
 const QUEUE = 50
 
 const initial = ({ country, language }: Phone): Library => ({
-  favourites: [], recents: [], last: undefined, queue: [], country, ownCountry: false, region: '', language, ownLanguage: false, appearance: 'dark', logos: true, live: true, look: 2,
+  favourites: [], recents: [], last: undefined, presets: six([]), catalogue: '', queue: [], country, ownCountry: false, region: '', language, ownLanguage: false, appearance: 'dark', logos: true, live: true, look: 2,
 })
 
 const isStation = (value: unknown): value is Station => {
   const station = value as Partial<Station> | null
   return typeof station?.id === 'string' && typeof station.name === 'string' && typeof station.url === 'string' && station.url.startsWith('https://') && Array.isArray(station.tags)
+}
+
+/** Six places; an empty one stays empty. */
+function six(value: unknown): (Station | null)[] {
+  const saved = Array.isArray(value) ? value : []
+  return Array.from({ length: 6 }, (_, index) => (isStation(saved[index]) ? saved[index] : null))
 }
 
 /** Saved data can come from an older version, so each field is checked. */
@@ -56,6 +66,8 @@ export function parse(text: string | null, phone: Phone = readPhone()): Library 
     favourites: list(saved.favourites),
     recents: list(saved.recents).slice(0, RECENTS),
     last: isStation(saved.last) ? saved.last : undefined,
+    presets: six(saved.presets),
+    catalogue: typeof saved.catalogue === 'string' ? saved.catalogue : '',
     queue: list(saved.queue).slice(0, QUEUE),
     country: ownCountry ? country : phone.country,
     ownCountry,
@@ -125,6 +137,23 @@ export const remember = (station: Station): void =>
 export function keepQueue(queue: Station[], id: string): void {
   const start = Math.max(0, queue.findIndex((one) => one.id === id) - QUEUE / 2)
   update({ queue: queue.slice(start, start + QUEUE) })
+}
+
+export const setPreset = (slot: number, station: Station): void =>
+  update({ presets: library.presets.map((one, index) => (index === slot ? station : one?.id === station.id ? null : one)) })
+
+/** What the listener would miss on another phone. */
+export const backup = (): string => JSON.stringify({ app: 'radiosat', favourites: library.favourites, presets: library.presets })
+
+/** Adds a saved copy to what is here. Nothing is removed. */
+export function restoreBackup(text: string): boolean {
+  let saved: { app?: unknown; favourites?: unknown; presets?: unknown }
+  try { saved = JSON.parse(text) as typeof saved } catch { return false }
+  if (saved?.app !== 'radiosat') return false
+  const added = (Array.isArray(saved.favourites) ? saved.favourites.filter(isStation) : []).filter((one) => !isFavourite(one.id))
+  const presets = six(saved.presets)
+  update({ favourites: [...library.favourites, ...added], presets: library.presets.map((one, index) => one ?? presets[index]!) })
+  return true
 }
 
 export const clearRecents = (): void => update({ recents: [] })

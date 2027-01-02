@@ -6,7 +6,7 @@ import { EUROPE, countryName, details, flag, fold, languageName, loadHome, loadI
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
 import { categoryNames, loadLanguage } from './i18n'
 import { Icon } from './icons'
-import { clearRecents, getLibrary, moveFavourite, update } from './library'
+import { backup, clearRecents, getLibrary, moveFavourite, restoreBackup, update } from './library'
 import { LANGUAGES, readPhone } from './phone'
 import { isActive } from './player'
 import { Empty, Page, Ready, RowList, Select, Shelf, StationList, Star, StationRow } from './parts'
@@ -457,6 +457,7 @@ export function Settings() {
         <p role="status">{changed ? text('unsaved') : done ? text('saved') : ''}</p>
         <button onClick={() => void save()}>{text('save')}</button>
       </div>
+      <Copy />
       <section className="settings">
         <a className="line" href={href('install')}><span>{text('install')}</span><Icon name="forward" size={14} /></a>
         <a className="line" href={href('diagnostics')}><span>{text('diagnostics')}</span><Icon name="forward" size={14} /></a>
@@ -465,6 +466,27 @@ export function Settings() {
       </section>
       <section className="prose"><h2>{text('about')}</h2><p>{text('aboutText')}</p><p>{text('sources')}</p><p className="footnote">RadioSat · {__BUILD__}</p></section>
     </Page>
+  )
+}
+
+/** Saves the favourites in a file, and reads it again on another phone. */
+function Copy() {
+  const text = useText()
+  const [done, setDone] = useState('')
+  const save = async () => {
+    const file = new File([backup()], 'radiosat.json', { type: 'application/json' })
+    if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => undefined)
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name })
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+  }
+  return (
+    <section className="settings">
+      <button className="line" onClick={() => void save()}><span>{text('backupSave')}</span></button>
+      <label className="line file"><span>{text('backupLoad')}<small role="status">{done}</small></span>
+        <input type="file" accept="application/json,.json" onChange={(event) => void event.target.files?.[0]?.text().then((content) => setDone(restoreBackup(content) ? text('done') : text('backupFailed')))} />
+      </label>
+    </section>
   )
 }
 

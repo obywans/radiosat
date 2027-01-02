@@ -185,12 +185,17 @@ export async function details(rows: Row[]): Promise<Station[]> {
   }))
 }
 
+/** The most played stations of a country, without loading the whole index. */
+export const loadPopular = async (country: string): Promise<Station[]> =>
+  (await load<Packed[]>(`c/${country}-0.json`)).slice(0, 20).map((packed) => unpack(country, packed))
+
 /**
  * Asks the public directory for the current address of a station that fails.
  * Sends only the identifier of that station.
  */
-export async function currentAddress(id: string): Promise<string | undefined> {
+export async function currentAddress(id: string, failing?: Station): Promise<string | undefined> {
   if (id.startsWith('network-')) return undefined
+  const secure = (address?: string) => address?.replace(/^http:/, 'https:')
   for (const host of ['de1', 'fi1']) {
     try {
       const response = await fetch(`https://${host}.api.radio-browser.info/json/stations/byuuid/${encodeURIComponent(id)}`, {
@@ -198,11 +203,27 @@ export async function currentAddress(id: string): Promise<string | undefined> {
       })
       if (!response.ok) continue
       const [station] = (await response.json()) as { url_resolved?: string }[]
-      const url = station?.url_resolved?.replace(/^http:/, 'https:')
-      return url?.startsWith('https://') ? url : undefined
+      const url = secure(station?.url_resolved)
+      if (url?.startsWith('https://') && url !== failing?.url) return url
+      return failing ? await otherLink(host, failing) : undefined
     } catch { /* try the other mirror */ }
   }
   return undefined
+}
+
+const site = (address: string): string => {
+  try { return new URL(address).hostname.replace(/^www\./, '') } catch { return '' }
+}
+
+/** A second stream of the same station: same name, same country and same website. */
+async function otherLink(host: string, station: Station): Promise<string | undefined> {
+  const home = site(station.home)
+  if (!home) return undefined
+  const query = new URLSearchParams({ name: station.name.replace(/ · \d+ kbps$/, ''), nameExact: 'true', countrycode: station.country, is_https: 'true', hidebroken: 'true', order: 'bitrate', reverse: 'true', limit: '10' })
+  const response = await fetch(`https://${host}.api.radio-browser.info/json/stations/search?${query}`, { signal: AbortSignal.timeout(8000), referrerPolicy: 'no-referrer', credentials: 'omit' })
+  if (!response.ok) return undefined
+  const found = (await response.json()) as { url_resolved: string; homepage: string }[]
+  return found.find((one) => site(one.homepage) === home && one.url_resolved?.startsWith('https://') && one.url_resolved !== station.url)?.url_resolved
 }
 
 /** Hosts that insert their own adverts before the station or serve pictures that are not of the station. */

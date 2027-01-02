@@ -1,6 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { lockScreenImages } from './artwork'
-import { currentAddress, details, loadHome, loadIndex, search } from './catalog'
+import { connectClock } from './clock'
+import { currentAddress, loadHome, loadPopular } from './catalog'
+import { refreshSaved } from './refresh'
 import { isStandalone, record, watchBackground } from './diagnostics'
 import { translate, type Text } from './i18n'
 import { followPhone, getLibrary, keepQueue, remember, subscribeLibrary } from './library'
@@ -15,20 +17,20 @@ let stations: Station[] = []
 
 async function loadStations(): Promise<void> {
   const { country } = getLibrary()
-  stations = country === 'ES' ? (await loadHome()).networks : await details(search((await loadIndex()).rows, { country }, country).slice(0, 20))
+  stations = country === 'ES' ? (await loadHome()).networks : await loadPopular(country)
   player.refill()
 }
 
 function neighbours(): Station[] {
-  const { favourites, recents } = getLibrary()
-  return [favourites, recents].find((list) => list.length > 1) ?? stations
+  const { presets, favourites, recents } = getLibrary()
+  return [presets.filter((one) => one !== null), favourites, recents].find((list) => list.length > 1) ?? stations
 }
 
 /** The audio element is not in the page: no screen change can stop it. */
 export const audio = new Audio()
 export const player = new Player(audio, {
   log: record,
-  findAddress: currentAddress,
+  findAddress: (id) => currentAddress(id, player.snapshot().station),
   fallback: neighbours,
   // Chrome 161 fills more than 30 s of buffer before it starts a live MP3.
   connectLimit: /Chrome\//.test(navigator.userAgent) ? 50_000 : 20_000,
@@ -52,6 +54,8 @@ export function startServices(): void {
     keepQueue(queue, station.id)
   })
   connectSystem(player, (station) => lockScreenImages(station, getLibrary().logos))
+  connectClock(player, audio)
+  void refreshSaved().catch(() => undefined)
   watchTitles(player, audio)
   watchBackground(() => player.secondsHeard(), () => player.snapshot().status)
   record('start', `${isStandalone() ? 'installed' : 'browser'} ${__BUILD__}`)
