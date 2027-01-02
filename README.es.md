@@ -23,7 +23,7 @@ La app no caduca a los 7 días porque no lleva firma. Depende de que esta págin
 - 45.756 emisoras de 227 países o territorios, 1.958 de ellas en España. Europa, Asia y África se comprobaron de nuevo en WebKit, el motor de Safari, el 2 de enero de 2027. De una emisora con varios enlaces queda el de mayor calidad.
 - Búsqueda por nombre, ciudad, país, idioma y género.
 - Favoritas con orden propio, emisoras recientes y última emisora.
-- Seis emisoras fijas en el reproductor, apagado automático y despertador. El despertador solo suena si la app sigue abierta.
+- Seis emisoras fijas en el reproductor y apagado automático.
 - Copia de las favoritas en un archivo.
 - Reconexión automática. Si la dirección de una emisora cambia, la app pide la nueva a Radio Browser.
 - Controles en la pantalla bloqueada y AirPlay, donde iOS los permite.

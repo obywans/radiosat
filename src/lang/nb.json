@@ -134,15 +134,9 @@
     "Kultur og verden",
     "Religion"
   ],
-  "standby": "Vekkerklokke på",
   "presetHint": "Trykk + for å lagre. Hold for å bytte.",
   "sleep": "Slå av om",
-  "alarm": "Vekkerklokke",
-  "alarmOn": "Slå på",
-  "alarmOff": "Fjern",
-  "alarmHint": "La RadioSat være åpen og på lading. Sett også alarmen på klokken.",
   "backupSave": "Lagre en kopi av favoritter",
   "backupLoad": "Gjenopprett en kopi",
-  "backupFailed": "Filen er ikke en RadioSat-kopi.",
-  "ringing": "Vekkerklokke"
+  "backupFailed": "Filen er ikke en RadioSat-kopi."
 }

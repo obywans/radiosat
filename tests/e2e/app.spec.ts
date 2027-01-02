@@ -207,7 +207,7 @@ test('the installed app is a radio: it opens on the player', async ({ page }) =>
   await expect(player).toBeVisible()
 })
 
-test('keeps a station in one of the six keys and opens the clock', async ({ page }) => {
+test('keeps a station in one of the six keys and opens the sleep timer', async ({ page }) => {
   await page.goto('#/country/ES')
   await page.locator('.row-main').first().click()
   await page.getByRole('link', { name: /^Reproductor/ }).click()
@@ -223,10 +223,9 @@ test('keeps a station in one of the six keys and opens the clock', async ({ page
   await expect(keys.nth(2)).toHaveClass('on')
   await page.setViewportSize({ width: 320, height: 568 })
   await expect(page.getByRole('dialog').getByRole('button', { name: /^(Reproducir|Pausa)$/ })).toBeInViewport({ ratio: 1 })
-  await page.getByRole('button', { name: 'Apagar en, Despertador' }).click()
+  await page.getByRole('button', { name: 'Apagar en' }).click()
   await page.getByRole('button', { name: '15 min' }).click()
-  await page.getByRole('button', { name: 'Activar' }).click()
-  await expect(page.getByRole('button', { name: 'Quitar' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Borrar' })).toBeVisible()
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(violations.map((one) => `${one.id} ${one.nodes[0]?.html.slice(0, 160)}`)).toEqual([])
 })

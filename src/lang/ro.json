@@ -134,15 +134,9 @@
     "Cultura si lume",
     "Religie"
   ],
-  "standby": "Alarma activa",
   "presetHint": "Atinge + pentru a salva. Tine apasat pentru a schimba.",
   "sleep": "Opreste in",
-  "alarm": "Alarma",
-  "alarmOn": "Activeaza",
-  "alarmOff": "Sterge",
-  "alarmHint": "Lasa RadioSat deschisa si la incarcat. Pune si alarma ceasului.",
   "backupSave": "Salveaza o copie a favoritelor",
   "backupLoad": "Restaureaza o copie",
-  "backupFailed": "Fisierul nu este o copie RadioSat.",
-  "ringing": "Alarma"
+  "backupFailed": "Fisierul nu este o copie RadioSat."
 }

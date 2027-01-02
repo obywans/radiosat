@@ -134,15 +134,9 @@
     "Cultura e mundo",
     "Religião"
   ],
-  "standby": "Despertador ativo",
   "presetHint": "Toque em + para guardar. Mantenha para trocar.",
   "sleep": "Desligar em",
-  "alarm": "Despertador",
-  "alarmOn": "Ativar",
-  "alarmOff": "Remover",
-  "alarmHint": "Deixe o RadioSat aberto e a carregar. Ponha também o alarme do relógio.",
   "backupSave": "Guardar cópia dos favoritos",
   "backupLoad": "Recuperar cópia",
-  "backupFailed": "Esse ficheiro não é uma cópia do RadioSat.",
-  "ringing": "Despertador"
+  "backupFailed": "Esse ficheiro não é uma cópia do RadioSat."
 }

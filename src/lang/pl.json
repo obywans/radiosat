@@ -134,15 +134,9 @@
     "Kultura i świat",
     "Religia"
   ],
-  "standby": "Budzik ustawiony",
   "presetHint": "Dotknij +, aby zapisać. Przytrzymaj, aby zmienić.",
   "sleep": "Wyłącz za",
-  "alarm": "Budzik",
-  "alarmOn": "Ustaw",
-  "alarmOff": "Usuń",
-  "alarmHint": "Zostaw RadioSat otwarte i pod ładowarką. Ustaw też budzik w zegarze.",
   "backupSave": "Zapisz kopię ulubionych",
   "backupLoad": "Przywróć kopię",
-  "backupFailed": "Ten plik nie jest kopią RadioSat.",
-  "ringing": "Budzik"
+  "backupFailed": "Ten plik nie jest kopią RadioSat."
 }

@@ -29,7 +29,7 @@ const es = {
   sources: 'Emisoras: Radio Browser, directorio comunitario de dominio público. Lugares: GeoNames, CC BY 4.0. Los nombres y logotipos son de sus emisoras.',
   privacy: 'Privacidad', code: 'Código fuente', website: 'Web de la emisora', checked: 'Catálogo comprobado el {0}', skip: 'Ir al contenido', live: 'Sonando',
   save: 'Guardar preferencias', saved: 'Preferencias guardadas', unsaved: 'Tienes cambios sin guardar.', autoPhone: 'Automático: {0}', autoHint: 'Automático sigue el idioma y la zona horaria del teléfono.',
-  standby: 'Despertador puesto', ringing: 'Despertador', presetHint: 'Toca + para guardar. Mantén pulsado para cambiar.', sleep: 'Apagar en', alarm: 'Despertador', alarmOn: 'Activar', alarmOff: 'Quitar', alarmHint: 'Deja RadioSat abierta y con cargador. Pon también la alarma del reloj.', backupSave: 'Guardar copia de favoritas', backupLoad: 'Recuperar copia', backupFailed: 'Ese archivo no es una copia de RadioSat.',
+  presetHint: 'Toca + para guardar. Mantén pulsado para cambiar.', sleep: 'Apagar en', backupSave: 'Guardar copia de favoritas', backupLoad: 'Recuperar copia', backupFailed: 'Ese archivo no es una copia de RadioSat.',
   /** Letters of north, south, east and west. */
   compass: 'NSEO',
 }
@@ -61,7 +61,7 @@ const en: typeof es = {
   sources: 'Stations: Radio Browser, a public domain community directory. Places: GeoNames, CC BY 4.0. Names and logos belong to their stations.',
   privacy: 'Privacy', code: 'Source code', website: 'Station website', checked: 'Catalogue checked on {0}', skip: 'Skip to content', live: 'Playing',
   save: 'Save preferences', saved: 'Preferences saved', unsaved: 'You have unsaved changes.', autoPhone: 'Automatic: {0}', autoHint: 'Automatic follows the language and time zone of the phone.',
-  standby: 'Alarm set', ringing: 'Alarm', presetHint: 'Tap + to save. Hold to replace.', sleep: 'Stop in', alarm: 'Alarm', alarmOn: 'Set', alarmOff: 'Remove', alarmHint: 'Keep RadioSat open and on charge. Set the clock alarm too.', backupSave: 'Save a copy of favourites', backupLoad: 'Restore a copy', backupFailed: 'That file is not a RadioSat copy.',
+  presetHint: 'Tap + to save. Hold to replace.', sleep: 'Stop in', backupSave: 'Save a copy of favourites', backupLoad: 'Restore a copy', backupFailed: 'That file is not a RadioSat copy.',
   compass: 'NSEW',
 }
 

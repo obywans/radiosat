@@ -134,15 +134,9 @@
     "Cultura e mondo",
     "Religione"
   ],
-  "standby": "Sveglia impostata",
   "presetHint": "Tocca + per salvare. Tieni premuto per cambiare.",
   "sleep": "Spegni tra",
-  "alarm": "Sveglia",
-  "alarmOn": "Attiva",
-  "alarmOff": "Rimuovi",
-  "alarmHint": "Lascia RadioSat aperta e in carica. Imposta anche la sveglia dell’orologio.",
   "backupSave": "Salva una copia dei preferiti",
   "backupLoad": "Ripristina una copia",
-  "backupFailed": "Questo file non è una copia di RadioSat.",
-  "ringing": "Sveglia"
+  "backupFailed": "Questo file non è una copia di RadioSat."
 }

@@ -134,15 +134,9 @@
     "Kultur & Welt",
     "Religion"
   ],
-  "standby": "Wecker gestellt",
   "presetHint": "Tippe auf +, um zu speichern. Halten zum Ersetzen.",
   "sleep": "Aus in",
-  "alarm": "Wecker",
-  "alarmOn": "Stellen",
-  "alarmOff": "Entfernen",
-  "alarmHint": "RadioSat offen lassen und laden. Stelle auch den Wecker der Uhr.",
   "backupSave": "Kopie der Favoriten sichern",
   "backupLoad": "Kopie wiederherstellen",
-  "backupFailed": "Diese Datei ist keine RadioSat-Kopie.",
-  "ringing": "Wecker"
+  "backupFailed": "Diese Datei ist keine RadioSat-Kopie."
 }

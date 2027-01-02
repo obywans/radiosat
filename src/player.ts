@@ -4,10 +4,6 @@ export type Status =
   | 'idle' | 'connecting' | 'playing' | 'reconnecting' | 'offline' | 'paused'
   /** iOS asks for a touch before it lets the page sound again. */
   | 'blocked'
-  /** Silent, waiting for the hour of the alarm. */
-  | 'standby'
-  /** The beeps of an alarm whose station does not answer. */
-  | 'ringing'
   | 'failed'
 
 export interface Snapshot {
@@ -76,8 +72,6 @@ export class Player {
   private heard = 0
   private wasInterrupted = false
   private cuts: number[] = []
-  /** Address of a silent sound. While it is set, a pause keeps the page alive with it. */
-  private silence = ''
 
   constructor(private readonly audio: HTMLAudioElement, options: PlayerOptions = {}) {
     this.delays = options.delays ?? [0, 1000, 2000, 4000, 8000, 15000]
@@ -115,7 +109,6 @@ export class Player {
 
   /** Must run inside the touch of the listener: iOS checks it. */
   play(station: Station, queue: Station[] = []): void {
-    this.audio.loop = false
     this.cuts = []
     this.attempt = 0
     this.hasPlayed = false
@@ -134,30 +127,10 @@ export class Player {
 
   pause(): void {
     this.wasInterrupted = false
-    if (this.silence) this.standby(this.silence)
-    else this.halt('paused')
+    this.halt('paused')
   }
 
-  /** Waits for the alarm. Must run inside a touch the first time. */
-  standby(sound: string, ringing = false): void {
-    // After the alarm has rung, a pause must stop it.
-    this.silence = ringing ? '' : sound
-    this.halt(ringing ? 'ringing' : 'standby')
-    this.audio.loop = true
-    this.audio.src = sound
-    void this.audio.play().catch(() => this.log('standby blocked'))
-  }
-
-  /** The alarm is off. */
-  release(): void {
-    this.silence = ''
-    if (this.state.status === 'standby') {
-      this.audio.loop = false
-      this.halt('paused')
-    }
-  }
-
-  toggle(): void { isActive(this.state.status) || this.state.status === 'ringing' ? this.pause() : this.resume() }
+  toggle(): void { isActive(this.state.status) ? this.pause() : this.resume() }
 
   get canSkip(): boolean { return this.state.queue.length > 1 }
 
@@ -255,8 +228,6 @@ export class Player {
     // The address stays in the element: without it iOS removes the controls of the Lock Screen.
     this.audio.pause()
     this.log(status)
-    // With an alarm set the page must not fall silent: iOS would stop it and nothing would ring.
-    if (this.silence && (status === 'failed' || status === 'blocked')) this.standby(this.silence)
   }
 
   private sounding(): void {
@@ -280,12 +251,6 @@ export class Player {
   }
 
   private pausedBySystem(): void {
-    // A call or unplugged headphones stopped the waiting sound: start it again.
-    if ((this.state.status === 'standby' || this.state.status === 'ringing') && this.audio.loop && this.audio.paused) {
-      this.log('waiting sound paused')
-      void this.audio.play().catch(() => this.log('standby blocked'))
-      return
-    }
     if (this.state.status !== 'playing' || this.audio.ended) return
     this.log('paused by iOS')
     clearTimeout(this.retry)
@@ -312,7 +277,7 @@ export class Player {
     const now = Date.now()
     this.cuts = [...this.cuts.filter((when) => now - when < 300_000), now]
     this.outageStart ||= now
-    if (!this.isOnline()) return this.silence ? this.standby(this.silence) : this.set({ status: 'offline', title: '' })
+    if (!this.isOnline()) return this.set({ status: 'offline', title: '' })
 
     this.attempt++
     const finished = this.hasPlayed ? now - this.outageStart >= this.outageLimit : this.attempt >= this.firstAttempts

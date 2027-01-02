@@ -134,15 +134,9 @@
     "Cultuur & wereld",
     "Religie"
   ],
-  "standby": "Wekker gezet",
   "presetHint": "Tik op + om op te slaan. Houd vast om te vervangen.",
   "sleep": "Uit over",
-  "alarm": "Wekker",
-  "alarmOn": "Zetten",
-  "alarmOff": "Wissen",
-  "alarmHint": "Laat RadioSat open en aan de lader. Zet ook de wekker van de klok.",
   "backupSave": "Kopie van favorieten bewaren",
   "backupLoad": "Kopie terugzetten",
-  "backupFailed": "Dit bestand is geen RadioSat-kopie.",
-  "ringing": "Wekker"
+  "backupFailed": "Dit bestand is geen RadioSat-kopie."
 }

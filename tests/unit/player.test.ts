@@ -260,44 +260,4 @@ describe('player', () => {
     late.refill()
     expect(late.snapshot().queue.map((one) => one.id)).toEqual(['a', 'b'])
   })
-
-  it('waits in silence for the alarm, and a pause goes back to waiting', () => {
-    const player = make()
-    player.play(station('a')); audio.sound()
-    player.standby('blob:silence')
-    expect(status(player)).toBe('standby')
-    expect(audio.src).toBe('blob:silence')
-    expect(audio.loop).toBe(true)
-    player.resume(); audio.sound()
-    expect(audio.loop).toBe(false)
-    player.pause()
-    expect(status(player)).toBe('standby')
-    player.release()
-    expect(status(player)).toBe('paused')
-  })
-
-  it('goes on waiting for the alarm when the station dies', async () => {
-    const player = make()
-    player.restore(station('a'))
-    player.standby('blob:silence')
-    player.resume()
-    for (let cut = 0; cut < 30 && status(player) !== 'standby'; cut++) { audio.emit('error'); await vi.advanceTimersByTimeAsync(20_000) }
-    expect(status(player)).toBe('standby')
-  })
-
-  it('stops the beeps of the alarm with one touch', () => {
-    const player = make()
-    player.restore(station('a'))
-    player.standby('blob:beeps', true)
-    player.toggle()
-    expect(status(player)).toBe('paused')
-  })
-
-  it('stops the beeps of the alarm with a pause', () => {
-    const player = make()
-    player.restore(station('a'))
-    player.standby('blob:beeps', true)
-    player.pause()
-    expect(status(player)).toBe('paused')
-  })
 })
