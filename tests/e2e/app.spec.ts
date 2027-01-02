@@ -185,8 +185,10 @@ test('the installed app opens on the home screen, with exit', async ({ page }) =
     localStorage.setItem('radiosat.library', JSON.stringify({ last: station, favourites: [], look: 2 }))
     // What the Lock Screen receives.
     const handlers: Record<string, boolean> = ((window as unknown as { handlers: Record<string, boolean> }).handlers = {})
-    const set = navigator.mediaSession?.setActionHandler.bind(navigator.mediaSession)
-    if (set) navigator.mediaSession.setActionHandler = (action, run) => { handlers[action] = !!run; set(action, run) }
+    // On the prototype: WebKit can drop a property set on the object itself.
+    if (typeof MediaSession === 'undefined') return
+    const set = MediaSession.prototype.setActionHandler
+    MediaSession.prototype.setActionHandler = function (action, run) { handlers[action] = !!run; set.call(this, action, run) }
   })
   await page.goto('')
   await expect(page.locator('.stage-title')).toBeVisible()
