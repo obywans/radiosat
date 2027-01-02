@@ -143,5 +143,6 @@
   "alarmHint": "Lasa RadioSat deschisa si la incarcat. Pune si alarma ceasului.",
   "backupSave": "Salveaza o copie a favoritelor",
   "backupLoad": "Restaureaza o copie",
-  "backupFailed": "Fisierul nu este o copie RadioSat."
+  "backupFailed": "Fisierul nu este o copie RadioSat.",
+  "ringing": "Alarma"
 }

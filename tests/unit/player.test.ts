@@ -276,6 +276,23 @@ describe('player', () => {
     expect(status(player)).toBe('paused')
   })
 
+  it('goes on waiting for the alarm when the station dies', async () => {
+    const player = make()
+    player.restore(station('a'))
+    player.standby('blob:silence')
+    player.resume()
+    for (let cut = 0; cut < 30 && status(player) !== 'standby'; cut++) { audio.emit('error'); await vi.advanceTimersByTimeAsync(20_000) }
+    expect(status(player)).toBe('standby')
+  })
+
+  it('stops the beeps of the alarm with one touch', () => {
+    const player = make()
+    player.restore(station('a'))
+    player.standby('blob:beeps', true)
+    player.toggle()
+    expect(status(player)).toBe('paused')
+  })
+
   it('stops the beeps of the alarm with a pause', () => {
     const player = make()
     player.restore(station('a'))

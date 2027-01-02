@@ -143,5 +143,6 @@
   "alarmHint": "Zostaw RadioSat otwarte i pod ładowarką. Ustaw też budzik w zegarze.",
   "backupSave": "Zapisz kopię ulubionych",
   "backupLoad": "Przywróć kopię",
-  "backupFailed": "Ten plik nie jest kopią RadioSat."
+  "backupFailed": "Ten plik nie jest kopią RadioSat.",
+  "ringing": "Budzik"
 }

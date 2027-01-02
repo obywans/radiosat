@@ -32,7 +32,7 @@ export function MiniPlayer() {
   const text = useText()
   const { station, status, title } = usePlayer()
   if (!station) return null
-  const active = isActive(status)
+  const active = isActive(status) || status === 'ringing'
   return (
     <div className="mini">
       <a href={href('player')} aria-label={`${text('player')}: ${station.name}`}>
@@ -63,7 +63,7 @@ function Presets({ current }: { current: Station }) {
             if (!station) return setPreset(slot, current)
             player.play(station, presets.filter((one) => one !== null))
           }}>
-          {station ? <Artwork station={station} size="small" /> : <b aria-hidden="true">+</b>}
+          {!station ? <b aria-hidden="true">+</b> : station.logo ? <Artwork station={station} size="small" /> : <span aria-hidden="true">{station.name.slice(0, 12)}</span>}
         </button>
       ))}
     </div>
@@ -112,7 +112,7 @@ export function FullPlayer() {
   }, [])
   useEffect(() => { if (!station) location.replace('#/') }, [station])
   if (!station) return null
-  const active = isActive(status)
+  const active = isActive(status) || status === 'ringing'
   const label = (one: Station) => [one.name, one.bitrate ? `${one.bitrate} kbps` : ''].filter(Boolean).join(' - ')
   const keys = [['favourites', 'star'], ['recents', 'recents'], ['explore', 'explore'], ['settings', 'settings']] as const
   return (

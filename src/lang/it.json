@@ -143,5 +143,6 @@
   "alarmHint": "Lascia RadioSat aperta e in carica. Imposta anche la sveglia dell’orologio.",
   "backupSave": "Salva una copia dei preferiti",
   "backupLoad": "Ripristina una copia",
-  "backupFailed": "Questo file non è una copia di RadioSat."
+  "backupFailed": "Questo file non è una copia di RadioSat.",
+  "ringing": "Sveglia"
 }

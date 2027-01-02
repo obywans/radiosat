@@ -143,5 +143,6 @@
   "alarmHint": "Lad RadioSat være åben og i opladeren. Sæt også urets alarm.",
   "backupSave": "Gem en kopi af favoritter",
   "backupLoad": "Gendan en kopi",
-  "backupFailed": "Filen er ikke en RadioSat-kopi."
+  "backupFailed": "Filen er ikke en RadioSat-kopi.",
+  "ringing": "Vækkeur"
 }

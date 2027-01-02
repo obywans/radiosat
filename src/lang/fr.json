@@ -143,5 +143,6 @@
   "alarmHint": "Laissez RadioSat ouverte et en charge. Réglez aussi l’alarme de l’horloge.",
   "backupSave": "Sauvegarder les favoris",
   "backupLoad": "Restaurer une copie",
-  "backupFailed": "Ce fichier n’est pas une copie RadioSat."
+  "backupFailed": "Ce fichier n’est pas une copie RadioSat.",
+  "ringing": "Réveil"
 }

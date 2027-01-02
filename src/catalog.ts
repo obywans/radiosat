@@ -191,7 +191,7 @@ export const loadPopular = async (country: string): Promise<Station[]> =>
 
 /**
  * Asks the public directory for the current address of a station that fails.
- * Sends only the identifier of that station.
+ * Sends the identifier of that station and, if that gives nothing new, its name and country.
  */
 export async function currentAddress(id: string, failing?: Station): Promise<string | undefined> {
   if (id.startsWith('network-')) return undefined

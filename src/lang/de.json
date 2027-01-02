@@ -143,5 +143,6 @@
   "alarmHint": "RadioSat offen lassen und laden. Stelle auch den Wecker der Uhr.",
   "backupSave": "Kopie der Favoriten sichern",
   "backupLoad": "Kopie wiederherstellen",
-  "backupFailed": "Diese Datei ist keine RadioSat-Kopie."
+  "backupFailed": "Diese Datei ist keine RadioSat-Kopie.",
+  "ringing": "Wecker"
 }

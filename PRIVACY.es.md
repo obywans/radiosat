@@ -19,7 +19,7 @@ Como en cualquier web, cada servidor al que te conectas ve tu dirección IP.
 - **La emisora que escuchas** recibe la petición de su audio. Algunas emisoras tienen sus propias condiciones y su propia publicidad en antena.
 - **La web de cada emisora** entrega su logotipo cuando aparece en pantalla. El catálogo no incluye los logotipos que ponían cookies el 30 de diciembre de 2026. Puedes evitar todos en Ajustes, «Mostrar logotipos».
 - **El servidor de la emisora**, en algunos casos, informa del título de la canción.
-- **Radio Browser** recibe las palabras de tu búsqueda solo si tocas «Buscar en el directorio completo». También recibe el identificador de una emisora cuando su dirección falla, para encontrar la nueva.
+- **Radio Browser** recibe las palabras de tu búsqueda solo si tocas «Buscar en el directorio completo». También recibe el identificador de una emisora cuando falla, para encontrar su dirección; si no hay otra, recibe además su nombre y su país.
 
 La app no envía la página de procedencia a ninguno de ellos.
 

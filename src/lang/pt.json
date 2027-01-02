@@ -143,5 +143,6 @@
   "alarmHint": "Deixe o RadioSat aberto e a carregar. Ponha também o alarme do relógio.",
   "backupSave": "Guardar cópia dos favoritos",
   "backupLoad": "Recuperar cópia",
-  "backupFailed": "Esse ficheiro não é uma cópia do RadioSat."
+  "backupFailed": "Esse ficheiro não é uma cópia do RadioSat.",
+  "ringing": "Despertador"
 }

@@ -143,5 +143,6 @@
   "alarmHint": "Laat RadioSat open en aan de lader. Zet ook de wekker van de klok.",
   "backupSave": "Kopie van favorieten bewaren",
   "backupLoad": "Kopie terugzetten",
-  "backupFailed": "Dit bestand is geen RadioSat-kopie."
+  "backupFailed": "Dit bestand is geen RadioSat-kopie.",
+  "ringing": "Wekker"
 }
