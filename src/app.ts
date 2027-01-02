@@ -90,9 +90,6 @@ export function parseRoute(hash: string): Route {
 
 export const href = (...parts: string[]): string => `#/${parts.map(encodeURIComponent).join('/')}`
 
-// The installed app is a radio: it opens on the player.
-if (typeof location === 'object' && isStandalone() && getLibrary().last && /^(#\/?)?$/.test(location.hash)) history.replaceState(null, '', href('player'))
-
 /** Goes to the player after a choice in a list, in the installed app. */
 export function showPlayer(): void {
   if (isStandalone()) location.hash = href('player')

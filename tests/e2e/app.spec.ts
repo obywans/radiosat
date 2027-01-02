@@ -178,7 +178,7 @@ test('plays a real station, shows it and remembers it', async ({ page }) => {
   await expect(page.locator('.row strong').first()).toHaveText('Cadena SER')
 })
 
-test('the installed app is a radio: it opens on the player', async ({ page }) => {
+test('the installed app opens on the home screen, with exit', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'standalone', { value: true })
     const station = { id: 'x', name: 'Radio Prueba de nombre muy largo para la pantalla', url: 'https://example.invalid/live', logo: '', home: '', country: 'ES', region: '', city: '', language: '', tags: [], categories: 0, codec: '', bitrate: 0 }
@@ -189,6 +189,12 @@ test('the installed app is a radio: it opens on the player', async ({ page }) =>
     if (set) navigator.mediaSession.setActionHandler = (action, run) => { handlers[action] = !!run; set(action, run) }
   })
   await page.goto('')
+  await expect(page.locator('.stage-title')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Salir' }).click()
+  await expect(page.getByRole('heading', { name: 'Radio apagada' })).toBeVisible()
+  await page.goto('#/player')
+  await page.reload()
   const player = page.getByRole('dialog')
   await expect(player.getByRole('heading', { name: /^Radio Prueba/ })).toBeVisible()
   await expect(player.getByRole('button', { name: 'Emisora siguiente' }).or(player.getByRole('button', { name: /iguiente/ }))).toBeEnabled()

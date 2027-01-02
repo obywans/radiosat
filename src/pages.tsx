@@ -3,6 +3,7 @@ import { coordinates, locate, nearestCountry } from './globe'
 import { useCallback, useDeferredValue, useMemo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { href, player, useLibrary, useLive, useLoad, usePlayer, useText } from './app'
 import { EUROPE, countryName, details, flag, fold, languageName, loadHome, loadIndex, search, searchDirectory, type Row } from './catalog'
+import { Exit } from './Exit'
 import { clearLog, isStandalone, logLines, report, subscribeLog } from './diagnostics'
 import { categoryNames, loadLanguage } from './i18n'
 import { Icon } from './icons'
@@ -106,6 +107,7 @@ function Stage({ field, searching = false }: { field: ReactNode; searching?: boo
         <h1>RadioSat</h1>
         <LiveBadge />
         <a className="icon-button glass" href={href('settings')} aria-label={text('settings')}><Icon name="settings" /></a>
+        <Exit />
       </header>
       {field}
       {!compact && <div className="stage-title">
