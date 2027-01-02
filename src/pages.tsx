@@ -95,8 +95,7 @@ function Stage({ field, searching = false }: { field: ReactNode; searching?: boo
     return () => { observer.disconnect(); root.removeAttribute('data-stage') }
   }, [])
   useEffect(() => { document.title = 'RadioSat' }, [])
-  // In the installed app the player is a screen of its own: here only the stations.
-  const compact = searching || isStandalone()
+  const compact = searching
   const point = world && station && locate(station, world)
   const active = isActive(status)
   const place = station && [station.city || station.region, countryName(station.country, language)].filter(Boolean).join(', ')

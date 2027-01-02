@@ -202,7 +202,7 @@ test('the installed app is a radio: it opens on the player', async ({ page }) =>
   await page.goBack()
   await player.getByRole('button', { name: 'Ver emisoras' }).click()
   await expect(page.getByRole('searchbox')).toBeVisible()
-  await expect(page.locator('.stage-title')).toHaveCount(0)
+  await expect(page.locator('.stage-title')).toBeVisible()
   await page.getByRole('button', { name: /^Reproducir: / }).first().click()
   await expect(player).toBeVisible()
 })
